@@ -519,7 +519,7 @@ PHASE3_TEAM_BRIEFING.md (Alignment)
 ## 📞 Document Access
 
 ### Primary Repository
-- Location: `/Users/georgimullassery/PyStreamMCP/`
+- Location: `https://github.com/Mullassery/PyStreamMCP`
 - All files committed to git (main branch)
 - Commit: 578cf9f (latest)
 

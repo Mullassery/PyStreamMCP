@@ -1,7 +1,7 @@
 # Security Vulnerability Audit - PyStreamMCP
 
 **Audit Date:** 2026-10-27
-**Repository:** /Users/georgimullassery/Desktop/Projects/PyStreamMCP
+**Repository:** https://github.com/Mullassery/PyStreamMCP
 **Total Findings:** 947
 
 ## Summary

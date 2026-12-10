@@ -61,7 +61,7 @@ PyStreamMCP orchestrates intelligence across:
 **Features:**
 
 1. **OpenAnchor Bridge** (v0.1 integration)
-   - Receive cost/quality insights from openAnchor
+   - Receive cost/quality insights from OpenAnchor
    - Query plan adjusts based on observed cost patterns
    - Bidirectional: PyStreamMCP token budgets inform OpenAnchor governance
    - Cost feedback loop: learn which queries are expensive

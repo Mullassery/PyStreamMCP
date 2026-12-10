@@ -1,7 +1,7 @@
 # Audit Report: PyStreamMCP
 
 **Audit Date:** 2026-10-26  
-**Repository Path:** `/Users/georgimullassery/Desktop/Projects/PyStreamMCP`  
+**Repository Path:** `https://github.com/Mullassery/PyStreamMCP`  
 **Audit Type:** Read-only systems design audit  
 **Version:** 3.3.5 (published Python package); Cargo workspace 3.3.1; FastAPI default 0.2.0; legacy health response 2.0.0  
 **Branch:** `main`  

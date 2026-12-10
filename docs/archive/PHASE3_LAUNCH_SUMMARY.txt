@@ -405,7 +405,7 @@ EXECUTION COMMAND
 
 TO BEGIN PHASE 3 STAGING DEPLOYMENT (Aug 2 at 9:00am):
 
-cd /Users/georgimullassery/PyStreamMCP
+cd PyStreamMCP
 cat PHASE3_DAY1_CHECKLIST.md
 # Follow all Day 1 tasks in sequence
 
