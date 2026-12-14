@@ -331,8 +331,8 @@ Where this repo's code still overlaps another tool's job, the owner's version is
 ### Privacy, PII and consent
 
 - Caches source results with a TTL. No PII scanning was found.
-- Planned: run the shared PII component on cached results and add a [PyDSR](https://github.com/Mullassery/PyDSR) connector for the cache.
-- The family's privacy plumbing is planned to use [PyConsent](https://github.com/Mullassery/PyConsent) (consent decisions), [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) (records of processing, retention, DPIA screening) and [PyDSR](https://github.com/Mullassery/PyDSR) (access and erasure requests), shared with the MarTech tools.
+- Planned: scan cached results with [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore)'s PII detection and add a [PyDSR](https://github.com/Mullassery/PyDSR) connector for the cache.
+- The family's privacy plumbing is planned to use [PyConsent](https://github.com/Mullassery/PyConsent) (consent decisions), [PyPrivacyCore](https://github.com/Mullassery/PyPrivacyCore) (PII detection and redaction, records of processing, retention, DPIA screening) and [PyDSR](https://github.com/Mullassery/PyDSR) (access and erasure requests), shared with the MarTech tools.
 
 ### Other related projects
 
