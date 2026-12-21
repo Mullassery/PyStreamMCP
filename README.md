@@ -1,9 +1,18 @@
 # PyStreamMCP
 
-[![PyPI](https://img.shields.io/pypi/v/pystreammcp)](https://pypi.org/project/pystreammcp/)
-[![CI](../PyStreamMCP/actions/workflows/ci.yml/badge.svg)](../PyStreamMCP/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue)](https://www.python.org)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
+<!-- badges:start -->
+[![PyPI Version](https://img.shields.io/pypi/v/PyStreamMCP?logo=pypi&logoColor=white)](https://pypi.org/project/PyStreamMCP/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/PyStreamMCP?label=downloads%2Fmonth&logo=pypi&logoColor=white)](https://pypistats.org/packages/pystreammcp)
+[![Python Versions](https://img.shields.io/pypi/pyversions/PyStreamMCP?logo=python&logoColor=white)](https://pypi.org/project/PyStreamMCP/)
+[![License](https://img.shields.io/github/license/Mullassery/PyStreamMCP)](https://github.com/Mullassery/PyStreamMCP/blob/main/LICENSE)
+
+[![CI](https://github.com/Mullassery/PyStreamMCP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mullassery/PyStreamMCP/actions/workflows/ci.yml)
+
+[![GitHub Stars](https://img.shields.io/github/stars/Mullassery/PyStreamMCP?style=social)](https://github.com/Mullassery/PyStreamMCP/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Mullassery/PyStreamMCP?style=social)](https://github.com/Mullassery/PyStreamMCP/forks)
+[![Last Commit](https://img.shields.io/github/last-commit/Mullassery/PyStreamMCP)](https://github.com/Mullassery/PyStreamMCP/commits/main)
+[![Open Issues](https://img.shields.io/github/issues/Mullassery/PyStreamMCP)](https://github.com/Mullassery/PyStreamMCP/issues)
+<!-- badges:end -->
 
 Context and token optimization for AI agents — query planning, source discovery, and MCP orchestration.
 
