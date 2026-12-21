@@ -74,13 +74,32 @@ def _safe_alias(alias: str) -> str:
 
 
 class FederatedQueryEngine:
-    """Read-only DuckDB connection over registered sources."""
+    """Read-only DuckDB connection over registered sources.
+
+    Register every source first. The first query locks the connection:
+    DuckDB's external access (reading or writing local files, ATTACH,
+    installing extensions) is switched off and the setting is locked, so a
+    query can only read what was registered. CSV and Parquet sources are
+    loaded into in-memory tables when registered, since files cannot be
+    opened once the connection is locked. Queries must be a single SELECT.
+    """
 
     def __init__(self):
         duckdb, _ = _require_deps()
         self._duckdb = duckdb
         self._conn = duckdb.connect(database=":memory:")
         self.sources: dict[str, str] = {}
+        self._locked = False
+
+    def _check_open_for_registration(self) -> None:
+        if self._locked:
+            raise RuntimeError("register sources before running the first query")
+
+    def _lock(self) -> None:
+        if not self._locked:
+            self._conn.execute("SET enable_external_access = false")
+            self._conn.execute("SET lock_configuration = true")
+            self._locked = True
 
     def close(self) -> None:
         self._conn.close()
@@ -92,6 +111,7 @@ class FederatedQueryEngine:
         self.close()
 
     def register_sqlite(self, alias: str, path: str | Path) -> None:
+        self._check_open_for_registration()
         alias = _safe_alias(alias)
         escaped = str(path).replace("'", "''")
         self._conn.execute(
@@ -100,17 +120,21 @@ class FederatedQueryEngine:
         self.sources[alias] = f"sqlite:{path}"
 
     def register_parquet(self, alias: str, path: str | Path) -> None:
+        self._check_open_for_registration()
         alias = _safe_alias(alias)
+        # A table, not a view: a view would read the file at query time, which
+        # the locked connection refuses (and DuckDB 2 rejects ? in views).
         self._conn.execute(
-            f"CREATE OR REPLACE VIEW {_quote_ident(alias)} AS SELECT * FROM read_parquet(?)",
+            f"CREATE OR REPLACE TABLE {_quote_ident(alias)} AS SELECT * FROM read_parquet(?)",
             [str(path)],
         )
         self.sources[alias] = f"parquet:{path}"
 
     def register_csv(self, alias: str, path: str | Path) -> None:
+        self._check_open_for_registration()
         alias = _safe_alias(alias)
         self._conn.execute(
-            f"CREATE OR REPLACE VIEW {_quote_ident(alias)} AS SELECT * FROM read_csv_auto(?)",
+            f"CREATE OR REPLACE TABLE {_quote_ident(alias)} AS SELECT * FROM read_csv_auto(?)",
             [str(path)],
         )
         self.sources[alias] = f"csv:{path}"
@@ -127,6 +151,8 @@ class FederatedQueryEngine:
             raise ValueError("limit must be positive")
         if dialect != "duckdb":
             query = sqlglot.transpile(query, read=dialect, write="duckdb")[0]
+        _require_single_select(sqlglot, query)
+        self._lock()
         wrapped = f"SELECT * FROM ({query}) AS _federated LIMIT {int(limit) + 1}"
         cursor = self._conn.execute(wrapped)
         rows = cursor.fetchall()
@@ -162,6 +188,23 @@ class FederatedQueryEngine:
             f"ON {join_key}"
         )
         return self.execute(query, limit=limit)
+
+
+def _require_single_select(sqlglot: Any, query: str) -> None:
+    """Refuse anything but one SELECT (or UNION/INTERSECT/EXCEPT of them).
+
+    The query is embedded as a subquery, so a statement break inside it
+    (``1) AS x; COPY ...; SELECT (1``) would otherwise run extra statements.
+    """
+    from sqlglot import exp
+    from sqlglot.errors import ParseError
+
+    try:
+        statements = [s for s in sqlglot.parse(query, read="duckdb") if s is not None]
+    except ParseError as exc:
+        raise ValueError(f"could not parse query: {exc}") from exc
+    if len(statements) != 1 or not isinstance(statements[0], exp.Query):
+        raise ValueError("only a single SELECT query is allowed")
 
 
 def execute_federated(
