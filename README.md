@@ -92,6 +92,22 @@ and passes its tests but is not shipped. The most recent pass fixed the Rust bui
 Python `ruff` findings, and a stale integration test — see
 [`docs/internal/ROADMAP_HONEST.md`](docs/internal/ROADMAP_HONEST.md) for the unhedged status.
 
+## What is tested
+
+**Well**: automated tests run the real code, including failures, against the real database or service it needs. **Partly**: only some paths are tested, or a local stand-in replaces the outside service. **No**: no automated test runs it. Try anything not marked **Well** with your own setup before you rely on it.
+
+| Area | Tested | How | Not tested |
+|---|---|---|---|
+| Tool server, sign-in, discovery | **Well** | Python tests | No known gap |
+| Combining sources with DuckDB | **Well** | Python tests with a real DuckDB | Large data |
+| Webhook server | **Well** | Python tests, including wrong signatures | Heavy use |
+| LangChain, LlamaIndex, Semantic Kernel | **Partly** | The real libraries, without a model | A real agent |
+| Airflow, Temporal, CrewAI, Haystack, no-code | **Partly** | Mostly stand-ins | The real services |
+| Rust version | **Partly** | Its own Rust tests | It is not part of the package |
+| `multi_agent`, `streaming`, `cli_daemon` | **No** | No test | Not connected: call it yourself |
+
+Last checked: 2026-12-23.
+
 ## Installation
 
 ```bash
