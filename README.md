@@ -61,9 +61,11 @@ layer for coordinating multiple MCP endpoints. The published package is **pure P
   Rust workspace intended as a future performance backend; the wheel built from
   `pyproject.toml` is pure Python. The workspace compiles and its tests pass, but it is
   tracked separately and not part of the published package.
-- **Some orchestration capabilities are not fully implemented.** Cross-project federated
-  query *execution* and cross-database joins currently report
-  `"status": "not_implemented"` with an explanation, rather than fabricated result rows.
+- **Federated joins need the optional backend.** With `pystreammcp[federation]` and
+  registered sources they run on DuckDB (see below). Without it they report
+  `"status": "not_implemented"` rather than fabricated result rows.
+- **The prompt classifier is rule-based.** `PromptClassifier.train()` reports
+  `"not_trainable"`; it learns nothing and has no accuracy figure.
 - **Source discovery is a word-overlap heuristic, not semantic search.**
   `SourceRegistry` uses Jaccard token overlap; wrap it with your own similarity scoring if
   you need embeddings.

@@ -7,6 +7,9 @@ Tests for:
 - Observability
 """
 
+import json
+from dataclasses import asdict
+
 import pytest
 from pystreammcp.ml.relevance import (
     ModelTrainer,
@@ -182,6 +185,34 @@ class TestRelevanceModel:
         assert model2.accuracy == model1.accuracy
 
 
+@pytest.fixture
+def query_log(tmp_path):
+    """A JSON Lines file of recorded queries."""
+    path = tmp_path / "queries.jsonl"
+    with path.open("w") as out:
+        for i in range(20):
+            result = QueryResult(
+                query_id=f"q{i}",
+                features=QueryFeatures(
+                    query_text=f"query {i}",
+                    query_length=50,
+                    intent="retrieve",
+                    has_filters=True,
+                    has_joins=False,
+                    has_aggregates=False,
+                    estimated_data_size="medium",
+                    time_sensitivity="daily",
+                ),
+                baseline_tokens=1000,
+                optimized_tokens=350,
+                cost_reduction_percent=65.0,
+                execution_time_ms=100.0,
+                sources_used=["source_1"],
+            )
+            out.write(json.dumps(asdict(result)) + "\n")
+    return str(path)
+
+
 class TestModelTrainer:
     """Test model trainer."""
 
@@ -191,32 +222,43 @@ class TestModelTrainer:
         trainer = ModelTrainer(model)
         assert trainer.model == model
 
-    def test_load_production_data(self):
+    def test_load_production_data(self, query_log):
         """Test loading production data."""
         model = RelevanceModel()
         trainer = ModelTrainer(model)
 
-        samples = trainer.load_production_data("mock_data")
+        samples = trainer.load_production_data(query_log)
         assert samples > 0
         assert len(model.training_data) == samples
 
-    def test_train_and_validate(self):
+    def test_load_production_data_rejects_missing_and_bad_files(self, tmp_path):
+        """A missing or malformed file is an error, never sample data."""
+        trainer = ModelTrainer(RelevanceModel())
+        with pytest.raises(FileNotFoundError):
+            trainer.load_production_data(str(tmp_path / "absent.jsonl"))
+        bad = tmp_path / "bad.jsonl"
+        bad.write_text('{"query_id": "q1"}\n')
+        with pytest.raises(ValueError, match="bad.jsonl:1"):
+            trainer.load_production_data(str(bad))
+        assert trainer.model.training_data == []
+
+    def test_train_and_validate(self, query_log):
         """Test training and validation."""
         model = RelevanceModel()
         trainer = ModelTrainer(model)
 
-        trainer.load_production_data("mock_data")
+        trainer.load_production_data(query_log)
         result = trainer.train_and_validate()
 
         assert result["status"] == "trained"
         assert "best_accuracy" in result
 
-    def test_training_history(self):
+    def test_training_history(self, query_log):
         """Test training history tracking."""
         model = RelevanceModel()
         trainer = ModelTrainer(model)
 
-        trainer.load_production_data("mock_data")
+        trainer.load_production_data(query_log)
         trainer.train_and_validate()
 
         history = trainer.get_training_history()
@@ -309,14 +351,14 @@ class TestMetricsCollector:
 class TestPhase3Integration:
     """Test Phase 3 integration scenarios."""
 
-    def test_ml_observability_pipeline(self):
+    def test_ml_observability_pipeline(self, query_log):
         """Test ML model training with observability."""
         # Create model and trainer
         model = RelevanceModel("v1.0")
         trainer = ModelTrainer(model)
 
         # Load data
-        samples = trainer.load_production_data("prod")
+        samples = trainer.load_production_data(query_log)
         assert samples > 0
 
         # Create metrics collector

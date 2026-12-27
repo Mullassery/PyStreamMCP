@@ -89,8 +89,9 @@ class TestAutoPromptTagging:
             classifier.add_training_sample(analysis)
 
         result = classifier.train()
-        assert result["status"] == "trained"
+        assert result["status"] == "not_trainable"
         assert result["samples"] == 10
+        assert "intent_accuracy" not in result
 
 
 class TestStreamingContextWindow:
