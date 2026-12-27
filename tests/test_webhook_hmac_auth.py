@@ -17,8 +17,6 @@ These tests exercise the real Flask app via its test client:
   - Correct signature -> accepted and the event is actually processed
 """
 
-import hashlib
-import hmac as hmac_module
 import json
 import sys
 from pathlib import Path
@@ -30,13 +28,12 @@ import pytest
 flask = pytest.importorskip("flask", reason="Flask is required for the webhook HTTP server")
 
 from pystreammcp.server import (
-    PyStreamMCPServer,
-    create_flask_app,
-    compute_webhook_signature,
-    verify_webhook_signature,
     WEBHOOK_SIGNATURE_HEADER,
+    PyStreamMCPServer,
+    compute_webhook_signature,
+    create_flask_app,
+    verify_webhook_signature,
 )
-
 
 SECRET = "test-shared-secret"
 

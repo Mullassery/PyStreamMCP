@@ -1,6 +1,5 @@
 """Complex query decomposition for multi-step reasoning in PyStreamMCP."""
 
-from typing import List, Tuple
 from dataclasses import dataclass
 
 
@@ -10,7 +9,7 @@ class QueryStep:
 
     step_id: int
     sub_query: str
-    required_sources: List[str]
+    required_sources: list[str]
     optimization_strategy: str
     estimated_tokens: int
 
@@ -21,9 +20,9 @@ class DecomposedQuery:
 
     query_id: str
     original_query: str
-    steps: List[QueryStep]
-    dependencies: List[Tuple[int, int]]
-    parallelizable_steps: List[int]
+    steps: list[QueryStep]
+    dependencies: list[tuple[int, int]]
+    parallelizable_steps: list[int]
     estimated_total_tokens: int
     complexity_score: float
 
@@ -45,8 +44,8 @@ class ExecutionPlan:
     """Optimized execution plan for a decomposed query."""
 
     plan_id: str
-    stages: List[List[int]]
-    sequential_order: List[int]
+    stages: list[list[int]]
+    sequential_order: list[int]
     estimated_latency_ms: int
     optimized: bool
 
@@ -144,7 +143,7 @@ class QueryDecomposer:
         )
 
     @staticmethod
-    def _split_query(query: str, count: int) -> List[str]:
+    def _split_query(query: str, count: int) -> list[str]:
         """Split a query into parts."""
         keywords = ["then", "after", "next", "combine", "also"]
         query_lower = query.lower()
@@ -168,7 +167,7 @@ class QueryDecomposer:
         return parts[:count]
 
     @staticmethod
-    def _extract_sources(query: str) -> List[str]:
+    def _extract_sources(query: str) -> list[str]:
         """Extract data sources from query."""
         keywords = [
             "customer",

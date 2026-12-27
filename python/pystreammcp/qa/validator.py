@@ -3,10 +3,10 @@
 Validates outputs, enforces SLAs, and ensures quality standards.
 """
 
-from typing import Dict, Any, Optional, List, Tuple
 from dataclasses import dataclass, field
-from enum import Enum
 from datetime import datetime
+from enum import Enum
+from typing import Any, Optional
 
 
 class ValidationStatus(str, Enum):
@@ -49,8 +49,8 @@ class AuditEntry:
     operation: str  # query, optimize, discover
     agent_id: str
     timestamp: str
-    input_data: Dict[str, Any]
-    output_data: Dict[str, Any]
+    input_data: dict[str, Any]
+    output_data: dict[str, Any]
     cost_reduction: float
     duration_ms: float
     validation_status: ValidationStatus
@@ -67,8 +67,8 @@ class QualityValidator:
 
     def __init__(self):
         """Initialize validator."""
-        self.rules: Dict[str, ValidationRule] = {}
-        self.validation_history: List[ValidationResult] = []
+        self.rules: dict[str, ValidationRule] = {}
+        self.validation_history: list[ValidationResult] = []
         self._setup_default_rules()
 
     def _setup_default_rules(self) -> None:
@@ -114,7 +114,7 @@ class QualityValidator:
         """
         self.rules[rule.name] = rule
 
-    def validate(self, query_result: Dict[str, Any]) -> List[ValidationResult]:
+    def validate(self, query_result: dict[str, Any]) -> list[ValidationResult]:
         """Validate query result against all rules.
 
         Args:
@@ -173,7 +173,7 @@ class QualityValidator:
         else:
             return ValidationStatus.FAIL
 
-    def get_validation_summary(self) -> Dict[str, Any]:
+    def get_validation_summary(self) -> dict[str, Any]:
         """Get validation summary.
 
         Returns:
@@ -203,14 +203,14 @@ class SLAChecker:
 
     def __init__(self):
         """Initialize SLA checker."""
-        self.slas: Dict[str, Dict[str, Any]] = {
+        self.slas: dict[str, dict[str, Any]] = {
             "latency": {"threshold_ms": 100, "target_percent": 95},
             "cost_reduction": {"threshold_percent": 60, "target_percent": 90},
             "availability": {"target_percent": 99.9},
             "accuracy": {"threshold_percent": 80, "target_percent": 95},
         }
 
-    def check_sla(self, metrics: Dict[str, float]) -> Dict[str, Any]:
+    def check_sla(self, metrics: dict[str, float]) -> dict[str, Any]:
         """Check if metrics meet SLA.
 
         Args:
@@ -258,14 +258,14 @@ class AuditLogger:
             enable_encryption: Enable audit log encryption
         """
         self.enable_encryption = enable_encryption
-        self.audit_log: List[AuditEntry] = []
+        self.audit_log: list[AuditEntry] = []
 
     def log_operation(
         self,
         operation: str,
         agent_id: str,
-        input_data: Dict[str, Any],
-        output_data: Dict[str, Any],
+        input_data: dict[str, Any],
+        output_data: dict[str, Any],
         cost_reduction: float,
         duration_ms: float,
         validation_status: ValidationStatus,
@@ -310,7 +310,7 @@ class AuditLogger:
         session_id: Optional[str] = None,
         start_time: Optional[str] = None,
         end_time: Optional[str] = None,
-    ) -> List[AuditEntry]:
+    ) -> list[AuditEntry]:
         """Get audit trail with filters.
 
         Args:
@@ -338,7 +338,7 @@ class AuditLogger:
 
         return filtered
 
-    def get_compliance_report(self) -> Dict[str, Any]:
+    def get_compliance_report(self) -> dict[str, Any]:
         """Get compliance report.
 
         Returns:

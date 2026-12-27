@@ -1,17 +1,16 @@
 """Integration tests for Phase 2: StatGuardian + PyStreamMCP orchestration"""
 
-import asyncio
-import pytest
-import time
-from datetime import datetime
-
 import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "python"))
 
-from pystreammcp.webhook_router import EventRouter, MCPEndpoint, Tool
 from pystreammcp.webhook_handlers import OrchestrationWebhookHandlers
+from pystreammcp.webhook_router import EventRouter, MCPEndpoint, Tool
 
 
 class TestStatGuardianPyStreamMCPIntegration:
@@ -213,7 +212,7 @@ class TestStatGuardianPyStreamMCPIntegration:
         3. PyStreamMCP records event
         4. Audit trail complete
         """
-        router, handlers = orchestration_setup
+        _, handlers = orchestration_setup
 
         anomaly_event = {
             "event_type": "tool.invoked",
@@ -284,7 +283,7 @@ class TestCrossMCPOrchestration:
         for tool_name, expected_project in tools_to_find:
             result = registry.find_tool(tool_name)
             assert result is not None
-            project_name, endpoint = result
+            project_name, _ = result
             assert project_name == expected_project
 
     def test_tool_lookup_performance(self, multi_mcp_setup):
@@ -411,8 +410,8 @@ class TestWebhookSecurityAndReliability:
 
     def test_webhook_signature_validation(self):
         """Test HMAC-SHA256 signature validation"""
-        import hmac
         import hashlib
+        import hmac
 
         secret = "test_secret_key"
         payload = '{"event_type": "quality.rule_violated"}'
@@ -468,7 +467,7 @@ class TestWebhookSecurityAndReliability:
             return False
 
         # Same event within 5 seconds = duplicate
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         event1 = {
             "timestamp": now.isoformat(),
             "entity_id": "customers",
@@ -514,7 +513,7 @@ class TestWebhookSecurityAndReliability:
         def record_event(event_type, details):
             """Record event in audit trail"""
             audit_trail.append({
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "event_type": event_type,
                 "details": details,
             })

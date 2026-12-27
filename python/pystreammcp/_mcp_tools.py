@@ -1,13 +1,13 @@
 """MCP 2.0 Tools for PyStreamMCP - Intelligent Cross-Project Orchestration"""
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 
 class PyStreamMCPTools:
     """12 MCP tools for intelligent multi-project orchestration & optimization"""
 
     @staticmethod
-    def get_tools() -> Dict[str, Any]:
+    def get_tools() -> dict[str, Any]:
         return {
             "discover_mcp_projects": {
                 "name": "discover_mcp_projects",
@@ -479,7 +479,7 @@ class PyStreamMCPHandler:
 
     async def discover_mcp_projects(
         self, include_metadata: bool = False, filter_by_capability: Optional[str] = None
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Discover MCP-enabled projects actually configured for federation.
 
         Probes every endpoint in [federation].endpoints (pystreammcp.toml)
@@ -513,9 +513,9 @@ class PyStreamMCPHandler:
     async def plan_query_execution(
         self,
         query_description: str,
-        projects_involved: Optional[List[str]] = None,
+        projects_involved: Optional[list[str]] = None,
         optimization_goal: str = "balanced",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Plan query execution against actually discovered/healthy projects."""
         plan = self.orchestrator.plan_query_execution(
             query_description, projects_involved
@@ -526,9 +526,9 @@ class PyStreamMCPHandler:
     async def optimize_cross_project_query(
         self,
         original_query: str,
-        involved_projects: Optional[List[str]] = None,
-        constraints: Optional[Dict] = None,
-    ) -> Dict[str, Any]:
+        involved_projects: Optional[list[str]] = None,
+        constraints: Optional[dict] = None,
+    ) -> dict[str, Any]:
         """Optimize query: real, input-derived token-reduction estimate."""
         result = self.orchestrator.optimize_cross_project_query(original_query)
         result["involved_projects"] = involved_projects or []
@@ -538,10 +538,10 @@ class PyStreamMCPHandler:
     async def execute_federated_query(
         self,
         query: str,
-        projects: List[str],
+        projects: list[str],
         timeout_seconds: int = 30,
         fallback_strategy: str = "fail_fast",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Execute federated query across projects.
 
         Federated query *execution* isn't implemented yet — this honestly
@@ -557,7 +557,7 @@ class PyStreamMCPHandler:
         capability: str,
         data_type: Optional[str] = None,
         output_format: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Detect projects with a tool lexically matching `capability`."""
         result = self.orchestrator.detect_compatible_projects(capability)
         return {
@@ -571,10 +571,10 @@ class PyStreamMCPHandler:
     async def rank_tools_by_relevance(
         self,
         task_description: str,
-        available_tools: Optional[List[str]] = None,
+        available_tools: Optional[list[str]] = None,
         weight_by_speed: float = 0.5,
         weight_by_accuracy: float = 0.5,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Rank real, discovered tools by lexical relevance to the task.
 
         `weight_by_speed`/`weight_by_accuracy` are accepted for API
@@ -610,7 +610,7 @@ class PyStreamMCPHandler:
         right_source: str,
         join_key: str,
         join_type: str = "inner",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Execute a read-only federated join when an engine is configured.
 
         Without a ``FederationQueryEngine`` the original honest
@@ -633,7 +633,7 @@ class PyStreamMCPHandler:
         scope: str = "global",
         ttl_seconds: Optional[int] = None,
         target: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Manage a real in-memory cache (single global namespace;
         `scope` is accepted but the cache isn't currently partitioned by it)."""
         result = self.orchestrator.cache_management(action, ttl_seconds, target)
@@ -646,7 +646,7 @@ class PyStreamMCPHandler:
         error_type: str,
         retry_strategy: str = "exponential_backoff",
         max_retries: int = 3,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Queue a failed query for retry via the real FallbackManager."""
         return self.orchestrator.error_recovery_retry(
             failed_query, error_type, retry_strategy, max_retries
@@ -654,7 +654,7 @@ class PyStreamMCPHandler:
 
     async def report_performance_metrics(
         self, metric_type: str, time_window_hours: int = 24, group_by: str = "project"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Report real recorded health metrics (may be empty if nothing has
         reported health yet — `time_window_hours` is accepted but not yet
         applied as a filter)."""
@@ -665,9 +665,9 @@ class PyStreamMCPHandler:
     async def estimate_query_cost_multi_project(
         self,
         query: str,
-        projects: Optional[List[str]] = None,
+        projects: Optional[list[str]] = None,
         cost_model: str = "tokens",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Estimate token cost from the actual query text."""
         return self.orchestrator.estimate_query_cost_multi_project(
             query, projects, cost_model
@@ -678,7 +678,7 @@ class PyStreamMCPHandler:
         action: str,
         endpoint_url: Optional[str] = None,
         project_name: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Manage the federation endpoint list configured in pystreammcp.toml.
 
         "discover" re-probes every configured endpoint (maps to the real
@@ -707,9 +707,9 @@ class PyStreamMCPHandler:
         self,
         webhook_id: str,
         url: str,
-        events: List[str],
+        events: list[str],
         secret_key: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Register orchestration webhook in real, queryable state."""
         result = self.orchestrator.register_orchestration_webhook(
             webhook_id, url, events, secret_key
@@ -720,7 +720,7 @@ class PyStreamMCPHandler:
 
     async def list_service_endpoints(
         self, filter_by_status: str = "all", include_metrics: bool = False
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """List MCP endpoints actually registered with the ServiceRegistry
         (genuinely empty until something registers via an mcp.available event)."""
         return self.orchestrator.list_service_endpoints(
@@ -730,11 +730,11 @@ class PyStreamMCPHandler:
     async def route_tool_invocation(
         self,
         tool_name: str,
-        params: Optional[Dict] = None,
+        params: Optional[dict] = None,
         chain_id: Optional[str] = None,
         use_fallback: bool = True,
         timeout_ms: Optional[int] = None,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Route tool invocation via the real ToolChainOrchestrator/FallbackManager."""
         result = await self.orchestrator.route_tool_invocation(
             tool_name, params, chain_id, use_fallback, timeout_ms
@@ -744,7 +744,7 @@ class PyStreamMCPHandler:
 
     async def get_tool_routing_info(
         self, tool_name: str, include_fallbacks: bool = False
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Get real routing info for a tool from the ServiceRegistry."""
         return self.orchestrator.get_tool_routing_info(tool_name, include_fallbacks)
 
@@ -753,7 +753,7 @@ class PyStreamMCPHandler:
         project_name: str = "all",
         alert_on_degradation: bool = True,
         metrics_window_minutes: int = 60,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Real health snapshot from the ServiceRegistry (`alert_on_degradation`
         and `metrics_window_minutes` are accepted but not yet applied)."""
         result = self.orchestrator.monitor_mcp_health(project_name)
@@ -764,10 +764,10 @@ class PyStreamMCPHandler:
     async def orchestrate_cross_mcp_workflow(
         self,
         workflow_id: str,
-        tool_sequence: List[str],
+        tool_sequence: list[str],
         cascade_on_success: bool = True,
         error_handling: str = "fail_fast",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Actually execute a sequence of routed tool invocations, not just
         return a fabricated "pending" plan."""
         return await self.orchestrator.orchestrate_cross_mcp_workflow(

@@ -2,8 +2,8 @@
 
 import pytest
 from pystreammcp.integrations.langchain import (
-    PyStreamMCPTool,
     PyStreamMCPRetriever,
+    PyStreamMCPTool,
     create_pystreammcp_agent,
 )
 

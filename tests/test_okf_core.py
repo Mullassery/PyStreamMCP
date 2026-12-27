@@ -4,8 +4,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
-
-from pystreammcp.okf_core import OKFCatalog, OKFDocument, OKFDocType
+from pystreammcp.okf_core import OKFCatalog, OKFDocType
 
 
 @pytest.fixture
@@ -173,7 +172,7 @@ class TestOKFDocumentSaving:
         """Test saving document with custom metadata."""
         catalog = OKFCatalog(temp_catalog)
 
-        path = catalog.save_document(
+        catalog.save_document(
             OKFDocType.MCP_SYSTEM,
             "Test System",
             "# Test\n\nContent here",

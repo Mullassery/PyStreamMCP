@@ -2,14 +2,15 @@
 
 The live StatGuardian service mode is tested in test_statguardian_live.py."""
 
-import pytest
 from datetime import datetime, timedelta, timezone
+
+import pytest
 from pystreammcp.quality import (
+    QualityCheck,
+    QualityStatus,
     QualityValidator,
     ValidationGate,
     ValidationResult,
-    QualityStatus,
-    QualityCheck,
 )
 
 
@@ -313,7 +314,7 @@ class TestIntegrationWithDiscovery:
 
     def test_quality_gating_in_discovery(self):
         """Test using quality validator with discovered sources."""
-        from pystreammcp.discovery import Discovery, DiscoveredSource, SourceType
+        from pystreammcp.discovery import DiscoveredSource, SourceType
 
         validator = QualityValidator(statguardian_enabled=False)
         gate = ValidationGate(dataset_id="source_1", block_on_failure=True)

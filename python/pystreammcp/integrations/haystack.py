@@ -5,16 +5,16 @@ component or document store. Constructing it raises unless explicitly opted
 in. It is not an integration.
 """
 
-from typing import List, Dict, Any, Optional
 import asyncio
+from typing import Any, Optional
+
 from pystreammcp import (
-    Agent,
-    AgentFrameworkAdapter,
     AdapterConfig,
     AdapterRegistry,
+    Agent,
+    AgentFrameworkAdapter,
     FrameworkType,
 )
-
 from pystreammcp.adapters import QueryResult as AdapterQueryResult
 from pystreammcp.experimental import require_experimental_opt_in
 
@@ -56,14 +56,14 @@ class HaystackAdapter(AgentFrameworkAdapter):
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.query, text, intent)
 
-    def discover(self, context: str, **kwargs) -> Dict[str, Any]:
+    def discover(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover documents/pipelines."""
         return {
             "sources": [{"name": "doc", "relevance": 0.95, "type": "document"}],
             "total_sources": 1,
         }
 
-    async def discover_async(self, context: str, **kwargs) -> Dict[str, Any]:
+    async def discover_async(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover asynchronously."""
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.discover, context)
@@ -119,7 +119,7 @@ class PyStreamMCPRetriever:
         )
         self.max_tokens = max_tokens
 
-    def run(self, query: str) -> Dict[str, Any]:
+    def run(self, query: str) -> dict[str, Any]:
         """
         Retrieve documents with optimization (Haystack component interface).
 
@@ -150,7 +150,7 @@ class PyStreamMCPRetriever:
             },
         }
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Serialize to dict for Haystack."""
         return {
             "class_name": "PyStreamMCPRetriever",
@@ -162,7 +162,7 @@ class PyStreamMCPRetriever:
 
     @classmethod
     def from_dict(
-        cls, data: Dict[str, Any], *, experimental: bool = False
+        cls, data: dict[str, Any], *, experimental: bool = False
     ) -> "PyStreamMCPRetriever":
         """Deserialize from dict for Haystack."""
         init_params = data.get("init_parameters", {})
@@ -196,7 +196,7 @@ class PyStreamMCPDocumentStore:
             experimental=experimental,
         )
 
-    def retrieve_documents(self, query: str, limit: int = 10) -> List[Dict[str, Any]]:
+    def retrieve_documents(self, query: str, limit: int = 10) -> list[dict[str, Any]]:
         """
         Retrieve documents (document store interface).
 
@@ -210,7 +210,7 @@ class PyStreamMCPDocumentStore:
         result = self.retriever.run(query)
         return result["documents"][:limit]
 
-    def query(self, query: str) -> Dict[str, Any]:
+    def query(self, query: str) -> dict[str, Any]:
         """Execute query and return results with metrics."""
         return self.retriever.run(query)
 

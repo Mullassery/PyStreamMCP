@@ -5,8 +5,8 @@ workflows, activities, or clients. ``TemporalClient`` is an in-memory helper.
 Constructing anything here raises unless explicitly opted in.
 """
 
-from typing import Dict, Any, Optional
 from dataclasses import dataclass
+from typing import Any, Optional
 
 from pystreammcp import Agent
 from pystreammcp.discovery import SourceRegistry
@@ -26,7 +26,7 @@ class TemporalQueryActivity:
     def __post_init__(self) -> None:
         require_experimental_opt_in("Temporal", self.experimental)
 
-    def execute(self) -> Dict[str, Any]:
+    def execute(self) -> dict[str, Any]:
         """Execute the query as a Temporal activity.
 
         Activities in Temporal:
@@ -68,7 +68,7 @@ class TemporalDiscoveryActivity:
     def __post_init__(self) -> None:
         require_experimental_opt_in("Temporal", self.experimental)
 
-    def execute(self) -> Dict[str, Any]:
+    def execute(self) -> dict[str, Any]:
         """Execute discovery as a durable activity.
 
         Uses the real `SourceRegistry.discover()` -- the same relevance
@@ -124,7 +124,7 @@ class TemporalWorkflow:
         self.registry = registry if registry is not None else SourceRegistry()
         self.experimental = experimental
 
-    def discover_sources(self, context: str) -> Dict[str, Any]:
+    def discover_sources(self, context: str) -> dict[str, Any]:
         """Activity: Discover relevant sources.
 
         In Temporal, this would be:
@@ -143,7 +143,7 @@ class TemporalWorkflow:
         )
         return activity.execute()
 
-    def optimize_query(self, query_text: str) -> Dict[str, Any]:
+    def optimize_query(self, query_text: str) -> dict[str, Any]:
         """Activity: Optimize query for cost reduction.
 
         In Temporal, this would be:
@@ -183,7 +183,7 @@ class TemporalWorkflow:
             results.append(activity.execute())
         return results
 
-    def workflow_definition(self) -> Dict[str, Any]:
+    def workflow_definition(self) -> dict[str, Any]:
         """Define the complete workflow pattern."""
         return {
             "workflow_id": self.workflow_id,
@@ -230,7 +230,7 @@ class TemporalClient:
         workflow: TemporalWorkflow,
         query: str,
         task_queue: str = "pystreammcp",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Start a workflow execution.
 
         Args:
@@ -251,7 +251,7 @@ class TemporalClient:
             "result": result,
         }
 
-    def get_workflow_status(self, workflow_id: str) -> Dict[str, Any]:
+    def get_workflow_status(self, workflow_id: str) -> dict[str, Any]:
         """Get workflow execution status.
 
         Args:

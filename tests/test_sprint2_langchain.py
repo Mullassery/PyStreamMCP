@@ -8,12 +8,15 @@ Tests for:
 - Async/sync execution
 """
 
-import pytest
 import asyncio
+
+import pytest
 from pystreammcp.adapters import AdapterConfig, FrameworkType
 from pystreammcp.integrations.langchain import (
-    LangchainAdapter, PyStreamMCPTool, PyStreamMCPRetriever,
-    create_pystreammcp_agent, AdapterRegistry,
+    AdapterRegistry,
+    LangchainAdapter,
+    PyStreamMCPRetriever,
+    PyStreamMCPTool,
 )
 
 

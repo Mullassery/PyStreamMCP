@@ -4,7 +4,6 @@ import tempfile
 from pathlib import Path
 
 import pytest
-
 from pystreammcp.okf_core import OKFCatalog, OKFDocType
 from pystreammcp.okf_discovery import (
     DiscoveryOKFExporter,
@@ -42,7 +41,7 @@ class TestMCPSystemToOKF:
 
     def test_render_system_with_tags(self):
         """Test rendering system with custom tags."""
-        content, metadata = MCPSystemToOKF.render(
+        _, metadata = MCPSystemToOKF.render(
             system_id="elastic",
             name="Elasticsearch",
             description="Search engine",

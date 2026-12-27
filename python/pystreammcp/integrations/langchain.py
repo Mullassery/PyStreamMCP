@@ -8,24 +8,22 @@ Provides both:
 2. Legacy PyStreamMCPTool & PyStreamMCPRetriever (backward compatible)
 """
 
-from typing import Optional, Dict, Any, List, Type, TYPE_CHECKING
 import asyncio
+from typing import TYPE_CHECKING, Any, Optional
+
 from pystreammcp import (
-    Agent,
-    Query,
-    QueryIntent,
-    AgentFrameworkAdapter,
     AdapterConfig,
     AdapterRegistry,
+    Agent,
+    AgentFrameworkAdapter,
     FrameworkType,
 )
-
 from pystreammcp.adapters import QueryResult as AdapterQueryResult
 from pystreammcp.discovery import SourceRegistry
 
 if TYPE_CHECKING:
-    from langchain_core.tools import Tool as LangchainTool
     from langchain_core.retrievers import BaseRetriever
+    from langchain_core.tools import Tool as LangchainTool
 
 
 class LangchainAdapter(AgentFrameworkAdapter):
@@ -99,7 +97,7 @@ class LangchainAdapter(AgentFrameworkAdapter):
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.query, text, intent)
 
-    def discover(self, context: str, **kwargs) -> Dict[str, Any]:
+    def discover(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover relevant data sources for context.
 
         Ranks sources registered on `self.registry` (see
@@ -121,7 +119,7 @@ class LangchainAdapter(AgentFrameworkAdapter):
             "search_context": context,
         }
 
-    async def discover_async(self, context: str, **kwargs) -> Dict[str, Any]:
+    async def discover_async(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover sources asynchronously."""
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.discover, context)
@@ -207,8 +205,8 @@ Meets Target: {60 <= result.cost_reduction_percent <= 75}
         """
         try:
             # langchain >=0.2 moved these to langchain_core; try that first.
-            from langchain_core.retrievers import BaseRetriever
             from langchain_core.documents import Document
+            from langchain_core.retrievers import BaseRetriever
         except ImportError:
             try:
                 from langchain.schema import BaseRetriever, Document
@@ -223,7 +221,7 @@ Meets Target: {60 <= result.cost_reduction_percent <= 75}
         class PyStreamMCPLangchainRetriever(BaseRetriever):
             """Langchain retriever backed by PyStreamMCP."""
 
-            def _get_relevant_documents(self, query: str, **kwargs) -> List["Document"]:
+            def _get_relevant_documents(self, query: str, **kwargs) -> list["Document"]:
                 # **kwargs absorbs the `run_manager` callback argument that
                 # modern langchain_core's BaseRetriever ABC passes in.
                 result = adapter.query(query)
@@ -277,7 +275,7 @@ class PyStreamMCPTool:
 
     def __call__(
         self, query_text: str, intent: str = "retrieve", **kwargs
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Execute a query through PyStreamMCP."""
         result = self.adapter.query(query_text, intent, **kwargs)
 
@@ -308,9 +306,9 @@ class PyStreamMCPTool:
         langchain_tool.name = self.name
         return langchain_tool
 
-    def get_metrics(self) -> Dict[str, Any]:
+    def get_metrics(self) -> dict[str, Any]:
         """Get agent metrics."""
-        return getattr(self.agent, "get_metrics", lambda: {})()
+        return getattr(self.agent, "get_metrics", dict)()
 
 
 class PyStreamMCPRetriever:
@@ -339,7 +337,7 @@ class PyStreamMCPRetriever:
         self.similarity_threshold = similarity_threshold
         self.max_tokens = max_tokens
 
-    def get_relevant_documents(self, query: str) -> List[Dict[str, Any]]:
+    def get_relevant_documents(self, query: str) -> list[dict[str, Any]]:
         """Get relevant documents for a query using PyStreamMCP."""
         result = self.adapter.query(query, optimization_strategy="token_efficient")
 
@@ -365,7 +363,7 @@ class PyStreamMCPRetriever:
 def create_pystreammcp_agent(
     llm,
     agent_id: str = "pystreammcp_agent",
-    tools: Optional[List[Any]] = None,
+    tools: Optional[list[Any]] = None,
     max_tokens: int = 2000,
     **kwargs,
 ):
@@ -382,7 +380,7 @@ def create_pystreammcp_agent(
         Langchain agent initialized with PyStreamMCP
     """
     try:
-        from langchain.agents import initialize_agent, AgentType
+        from langchain.agents import AgentType, initialize_agent
     except ImportError:
         raise ImportError(
             "langchain is not installed. " "Install it with: pip install langchain"

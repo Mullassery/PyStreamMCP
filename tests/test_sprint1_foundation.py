@@ -8,11 +8,14 @@ Tests for:
 
 import pytest
 from pystreammcp.adapters import (
-    AdapterConfig, AdapterRegistry, AgentFrameworkAdapter,
-    FrameworkType, QueryResult,
+    AdapterConfig,
+    AdapterRegistry,
+    AgentFrameworkAdapter,
+    FrameworkType,
+    QueryResult,
 )
+from pystreammcp.api import PyStreamMCPAPI
 from pystreammcp.mcp_server import PyStreamMCPServer
-from pystreammcp.api import PyStreamMCPAPI, QueryRequest, AgentConfig
 
 
 class MockAdapter(AgentFrameworkAdapter):

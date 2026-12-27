@@ -5,7 +5,12 @@ Covers the registry logic directly plus the two surfaces that wrap it
 of them fall back to the old fabricated placeholder behavior.
 """
 
-from pystreammcp.discovery import SourceRegistry, Discovery, DiscoveredSource, SourceType
+from pystreammcp.discovery import (
+    DiscoveredSource,
+    Discovery,
+    SourceRegistry,
+    SourceType,
+)
 
 
 def test_discover_with_no_sources_returns_empty():

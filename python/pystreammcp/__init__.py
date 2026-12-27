@@ -10,22 +10,28 @@ Includes StatGuardian integration for data quality validation.
 __version__ = "3.3.5"
 
 from .agent import Agent, QueryResult
-from .query import Query, QueryIntent, QueryConstraints
 from .context import Context, ContextType, ContextWindow
-from .discovery import Discovery, DiscoveredSource, SourceType, SourceRegistry, DataSource
+from .discovery import (
+    DataSource,
+    DiscoveredSource,
+    Discovery,
+    SourceRegistry,
+    SourceType,
+)
+from .query import Query, QueryConstraints, QueryIntent
 
 # Optimization imports
 try:
     from .optimization import (
-        OptimizationStrategy,
-        StrategyType,
-        OptimizationTechnique,
         CostMetrics,
+        OptimizationStrategy,
+        OptimizationTechnique,
+        StrategyType,
     )
 except (ImportError, AttributeError):
     # Fallback: Phase 3+ uses new optimization module structure
     try:
-        from .optimization import StrategyType, OptimizationTechnique
+        from .optimization import OptimizationTechnique, StrategyType
 
         OptimizationStrategy = None
         CostMetrics = None
@@ -34,21 +40,20 @@ except (ImportError, AttributeError):
         StrategyType = None
         OptimizationTechnique = None
         CostMetrics = None
+# Sprint 1: Framework Integration & Server
+from .adapters import (
+    AdapterConfig,
+    AdapterRegistry,
+    AgentFrameworkAdapter,
+    FrameworkType,
+)
+from .adapters import QueryResult as AdapterQueryResult  # noqa: F401
 from .quality import (
+    QualityCheck,
+    QualityStatus,
     QualityValidator,
     ValidationGate,
     ValidationResult,
-    QualityStatus,
-    QualityCheck,
-)
-
-# Sprint 1: Framework Integration & Server
-from .adapters import (
-    AgentFrameworkAdapter,
-    AdapterConfig,
-    AdapterRegistry,
-    FrameworkType,
-    QueryResult as AdapterQueryResult,
 )
 
 # Optional: MCP and API servers (require additional dependencies)
@@ -65,15 +70,15 @@ except ImportError:
 
 # MCP 2.0 Support (v0.3+) — Multi-project orchestration & federation
 from ._mcp_connector import Orchestrator
+from .experimental import ExperimentalIntegrationError
 from .federation import (
     FederatedQueryEngine,
     FederatedResult,
     FederationUnavailable,
     execute_federated,
 )
-from .experimental import ExperimentalIntegrationError
 
-__all__ = [
+__all__ = [  # noqa: PLE0604 - every entry is a string
     # Core
     "Agent",
     "QueryResult",

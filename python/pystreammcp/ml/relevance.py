@@ -4,10 +4,9 @@ ML-based relevance scoring that learns from query patterns
 to optimize source selection and cost reduction.
 """
 
-from typing import Dict, List, Any, Tuple, Optional
 from dataclasses import dataclass, field
-import json
 from datetime import datetime
+from typing import Any, Optional
 
 
 @dataclass
@@ -22,9 +21,9 @@ class QueryFeatures:
     has_aggregates: bool
     estimated_data_size: str  # small, medium, large
     time_sensitivity: str  # realtime, hourly, daily
-    custom_features: Dict[str, float] = field(default_factory=dict)
+    custom_features: dict[str, float] = field(default_factory=dict)
 
-    def to_vector(self) -> List[float]:
+    def to_vector(self) -> list[float]:
         """Convert features to vector for ML model."""
         intent_map = {
             "retrieve": 0,
@@ -57,7 +56,7 @@ class QueryResult:
     optimized_tokens: int
     cost_reduction_percent: float
     execution_time_ms: float
-    sources_used: List[str]
+    sources_used: list[str]
     user_satisfaction: Optional[float] = None  # 0-1 rating
     actual_quality: Optional[float] = None  # Measured quality metric
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
@@ -77,9 +76,9 @@ class RelevanceModel:
             model_version: Model version identifier
         """
         self.model_version = model_version
-        self.training_data: List[QueryResult] = []
-        self.learned_weights: Dict[str, float] = {}
-        self.source_relevance_cache: Dict[str, Dict[str, float]] = {}
+        self.training_data: list[QueryResult] = []
+        self.learned_weights: dict[str, float] = {}
+        self.source_relevance_cache: dict[str, dict[str, float]] = {}
         self.accuracy: float = 0.0
 
     def add_training_sample(self, result: QueryResult) -> None:
@@ -90,7 +89,7 @@ class RelevanceModel:
         """
         self.training_data.append(result)
 
-    def train(self, test_size: float = 0.2) -> Dict[str, Any]:
+    def train(self, test_size: float = 0.2) -> dict[str, Any]:
         """Train the model on accumulated data.
 
         Args:
@@ -132,7 +131,7 @@ class RelevanceModel:
         }
 
     def predict_relevance(
-        self, features: QueryFeatures, candidate_sources: List[str]
+        self, features: QueryFeatures, candidate_sources: list[str]
     ) -> float:
         """Predict cost reduction for a query using learned model.
 
@@ -172,8 +171,8 @@ class RelevanceModel:
         return min(75.0, max(50.0, base_score))
 
     def rank_sources(
-        self, features: QueryFeatures, available_sources: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
+        self, features: QueryFeatures, available_sources: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
         """Rank available sources by relevance using learned model.
 
         Args:
@@ -217,7 +216,7 @@ class RelevanceModel:
 
     def _learn_source_weights(self) -> None:
         """Learn source weights from training data."""
-        source_scores: Dict[str, List[float]] = {}
+        source_scores: dict[str, list[float]] = {}
 
         for result in self.training_data:
             for source in result.sources_used:
@@ -234,7 +233,7 @@ class RelevanceModel:
                 "samples": len(scores),
             }
 
-    def export_model(self) -> Dict[str, Any]:
+    def export_model(self) -> dict[str, Any]:
         """Export model for deployment.
 
         Returns:
@@ -248,7 +247,7 @@ class RelevanceModel:
             "timestamp": datetime.now().isoformat(),
         }
 
-    def import_model(self, checkpoint: Dict[str, Any]) -> None:
+    def import_model(self, checkpoint: dict[str, Any]) -> None:
         """Import model from checkpoint.
 
         Args:
@@ -310,7 +309,7 @@ class ModelTrainer:
 
         return len(sample_results)
 
-    def train_and_validate(self) -> Dict[str, Any]:
+    def train_and_validate(self) -> dict[str, Any]:
         """Train model and validate performance.
 
         Returns:
@@ -327,7 +326,7 @@ class ModelTrainer:
             ),
         }
 
-    def get_training_history(self) -> List[Dict[str, Any]]:
+    def get_training_history(self) -> list[dict[str, Any]]:
         """Get training history.
 
         Returns:

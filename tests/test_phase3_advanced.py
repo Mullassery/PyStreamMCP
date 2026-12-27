@@ -9,7 +9,10 @@ Tests for:
 
 import pytest
 from pystreammcp.ml.relevance import (
-    RelevanceModel, QueryFeatures, QueryResult, ModelTrainer,
+    ModelTrainer,
+    QueryFeatures,
+    QueryResult,
+    RelevanceModel,
 )
 from pystreammcp.observability.metrics import MetricsCollector
 
@@ -320,7 +323,7 @@ class TestPhase3Integration:
         collector = MetricsCollector()
 
         # Train model
-        result = trainer.train_and_validate()
+        trainer.train_and_validate()
         collector.record_model_accuracy(model.accuracy * 100, "v1.0")
 
         # Record some queries using the model

@@ -11,7 +11,7 @@ import re
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Any, Optional
 
 try:
     import frontmatter
@@ -64,12 +64,12 @@ class OKFDocument:
         return self.metadata.get("description", "")
 
     @property
-    def tags(self) -> List[str]:
+    def tags(self) -> list[str]:
         """Document tags."""
         return self.metadata.get("tags", [])
 
     @property
-    def related(self) -> List[str]:
+    def related(self) -> list[str]:
         """Extract [[linked-doc.md]] references from content."""
         links = re.findall(r"\[\[(.+?\.md)\]\]", self.content)
         return links
@@ -94,8 +94,8 @@ class OKFCatalog:
             catalog_dir: Root directory containing OKF documents
         """
         self.catalog_dir = Path(catalog_dir)
-        self.docs: Dict[str, OKFDocument] = {}
-        self.doc_index: Dict[str, List[str]] = {}  # type -> [doc_ids]
+        self.docs: dict[str, OKFDocument] = {}
+        self.doc_index: dict[str, list[str]] = {}  # type -> [doc_ids]
         self._ensure_structure()
         self._load_all()
 
@@ -133,7 +133,7 @@ class OKFCatalog:
             except Exception as e:
                 print(f"Warning: Failed to load {doc_path}: {e}")
 
-    def search_systems(self, query: str = "*") -> List[OKFDocument]:
+    def search_systems(self, query: str = "*") -> list[OKFDocument]:
         """Find MCP systems by name, tag, or keyword.
 
         Args:
@@ -148,9 +148,7 @@ class OKFCatalog:
         for doc_id in self.doc_index.get(OKFDocType.MCP_SYSTEM, []):
             doc = self.docs[doc_id]
 
-            if query == "*":
-                results.append(doc)
-            elif (
+            if query == "*" or (
                 query_lower in doc.title.lower()
                 or any(query_lower in tag for tag in doc.tags)
                 or query_lower in doc.content.lower()
@@ -161,7 +159,7 @@ class OKFCatalog:
 
     def search_tools(
         self, system_id: Optional[str] = None, query: str = "*"
-    ) -> List[OKFDocument]:
+    ) -> list[OKFDocument]:
         """Find MCP tools, optionally filtered by system.
 
         Args:
@@ -182,18 +180,17 @@ class OKFCatalog:
                 continue
 
             # Filter by query
-            if query != "*":
-                if not (
-                    query_lower in doc.title.lower()
-                    or any(query_lower in tag for tag in doc.tags)
-                ):
-                    continue
+            if query != "*" and not (
+                query_lower in doc.title.lower()
+                or any(query_lower in tag for tag in doc.tags)
+            ):
+                continue
 
             results.append(doc)
 
         return results
 
-    def get_cost_profile(self, tool_id: str) -> Optional[Dict[str, Any]]:
+    def get_cost_profile(self, tool_id: str) -> Optional[dict[str, Any]]:
         """Extract cost profile from a tool's OKF document.
 
         Args:
@@ -212,7 +209,7 @@ class OKFCatalog:
                 }
         return None
 
-    def find_relationships(self, system_id: str) -> List[OKFDocument]:
+    def find_relationships(self, system_id: str) -> list[OKFDocument]:
         """Navigate system interconnections via OKF linkage docs.
 
         Args:
@@ -233,7 +230,7 @@ class OKFCatalog:
 
         return relationships
 
-    def find_by_type(self, doc_type: str) -> List[OKFDocument]:
+    def find_by_type(self, doc_type: str) -> list[OKFDocument]:
         """Get all documents of a specific type.
 
         Args:
@@ -252,7 +249,7 @@ class OKFCatalog:
         doc_type: str,
         title: str,
         content: str,
-        metadata: Optional[Dict[str, Any]] = None,
+        metadata: Optional[dict[str, Any]] = None,
     ) -> Path:
         """Save a new OKF document to catalog.
 

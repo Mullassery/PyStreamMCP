@@ -9,13 +9,13 @@ Two modes:
 """
 
 import json
+import logging
 import urllib.error
 import urllib.request
-from typing import Optional, List, Dict, Any
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from enum import Enum
-import logging
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -51,8 +51,8 @@ class ValidationResult:
     dataset_id: str
     status: QualityStatus
     quality_score: float  # 0.0-1.0
-    checks: List[QualityCheck] = field(default_factory=list)
-    errors: List[str] = field(default_factory=list)
+    checks: list[QualityCheck] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
     last_validated: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     validation_id: str = ""
 
@@ -129,8 +129,8 @@ class QualityValidator:
         self.statguardian_enabled = statguardian_enabled
         self.statguardian_url = statguardian_url.rstrip("/") if statguardian_url else None
         self.statguardian_timeout = statguardian_timeout
-        self._validation_cache: Dict[str, ValidationResult] = {}
-        self._gates: Dict[str, ValidationGate] = {}
+        self._validation_cache: dict[str, ValidationResult] = {}
+        self._gates: dict[str, ValidationGate] = {}
         logger.info(
             f"QualityValidator initialized (StatGuardian: {statguardian_enabled})"
         )
@@ -141,7 +141,7 @@ class QualityValidator:
         logger.debug(f"Registered validation gate for dataset: {gate.dataset_id}")
 
     def validate(
-        self, dataset_id: str, source_data: Dict[str, Any]
+        self, dataset_id: str, source_data: dict[str, Any]
     ) -> ValidationResult:
         """
         Validate a data source using StatGuardian.
@@ -181,7 +181,7 @@ class QualityValidator:
     def _perform_validation(
         self,
         dataset_id: str,
-        source_data: Dict[str, Any],
+        source_data: dict[str, Any],
         gate: ValidationGate,
     ) -> ValidationResult:
         """Internal method to perform actual validation."""
@@ -237,7 +237,7 @@ class QualityValidator:
     def _validate_with_statguardian(
         self,
         dataset_id: str,
-        source_data: Dict[str, Any],
+        source_data: dict[str, Any],
         gate: ValidationGate,
     ) -> ValidationResult:
         """Call the real StatGuardian ``/validate`` endpoint (fail closed)."""
@@ -282,7 +282,7 @@ class QualityValidator:
             result.add_error(f"StatGuardian rejected {dataset_id}")
         return result
 
-    def _validate_schema(self, source_data: Dict[str, Any]) -> List[QualityCheck]:
+    def _validate_schema(self, source_data: dict[str, Any]) -> list[QualityCheck]:
         """Validate schema consistency."""
         checks = []
 
@@ -321,7 +321,7 @@ class QualityValidator:
 
         return checks
 
-    def _validate_data_quality(self, source_data: Dict[str, Any]) -> List[QualityCheck]:
+    def _validate_data_quality(self, source_data: dict[str, Any]) -> list[QualityCheck]:
         """Validate data quality (nulls, duplicates, etc)."""
         checks = []
 
@@ -342,11 +342,11 @@ class QualityValidator:
 
         # Check for null values
         if fields:
-            null_counts = {field["name"]: 0 for field in fields}
+            null_counts = {column["name"]: 0 for column in fields}
             for row in rows:
-                for field in fields:
-                    if row.get(field["name"]) is None:
-                        null_counts[field["name"]] += 1
+                for column in fields:
+                    if row.get(column["name"]) is None:
+                        null_counts[column["name"]] += 1
 
             total_values = len(rows) * len(fields)
             total_nulls = sum(null_counts.values())
@@ -363,7 +363,7 @@ class QualityValidator:
 
         # Check for duplicates (simplified)
         row_count = len(rows)
-        unique_rows = len(set(tuple(row.values()) for row in rows))
+        unique_rows = len({tuple(row.values()) for row in rows})
         duplicate_ratio = 1.0 - (unique_rows / row_count) if row_count > 0 else 0
 
         checks.append(
@@ -412,12 +412,11 @@ class QualityValidator:
                 return True
 
         # Check quality score
-        if result.quality_score < gate.min_quality_score:
-            if gate.block_on_failure:
-                logger.warning(
-                    f"Blocking source {dataset_id}: quality {result.quality_score:.2f} < {gate.min_quality_score}"
-                )
-                return False
+        if result.quality_score < gate.min_quality_score and gate.block_on_failure:
+            logger.warning(
+                f"Blocking source {dataset_id}: quality {result.quality_score:.2f} < {gate.min_quality_score}"
+            )
+            return False
 
         return True
 
@@ -429,7 +428,7 @@ class QualityValidator:
             self._validation_cache.clear()
         logger.debug(f"Cleared validation cache for {dataset_id or 'all'}")
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """Get validation statistics."""
         return {
             "gates_registered": len(self._gates),

@@ -1,9 +1,8 @@
 """Tests for Llamaindex integration."""
 
-import pytest
 from pystreammcp.integrations.llamaindex import (
-    StreamMCPRetriever,
     StreamMCPQueryEngine,
+    StreamMCPRetriever,
     create_pystreammcp_index,
 )
 

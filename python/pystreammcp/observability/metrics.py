@@ -3,10 +3,9 @@
 Collects and exports metrics to Grafana, Datadog, and other OTEL backends.
 """
 
-from typing import Dict, Any, Optional, List
 from dataclasses import dataclass, field
 from datetime import datetime
-from collections import defaultdict
+from typing import Any
 
 
 @dataclass
@@ -15,7 +14,7 @@ class MetricPoint:
 
     timestamp: str
     value: float
-    labels: Dict[str, str] = field(default_factory=dict)
+    labels: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -26,7 +25,7 @@ class Metric:
     description: str
     unit: str
     type: str  # counter, gauge, histogram
-    points: List[MetricPoint] = field(default_factory=list)
+    points: list[MetricPoint] = field(default_factory=list)
 
 
 class MetricsCollector:
@@ -48,9 +47,9 @@ class MetricsCollector:
             service_name: Service name for metrics
         """
         self.service_name = service_name
-        self.metrics: Dict[str, Metric] = {}
+        self.metrics: dict[str, Metric] = {}
         self._initialize_metrics()
-        self.buffer: List[Dict[str, Any]] = []
+        self.buffer: list[dict[str, Any]] = []
 
     def _initialize_metrics(self) -> None:
         """Initialize default metrics."""
@@ -195,7 +194,7 @@ class MetricsCollector:
 
         self.metrics["errors"].points.append(MetricPoint(timestamp, 1, labels))
 
-    def get_metrics(self) -> Dict[str, Metric]:
+    def get_metrics(self) -> dict[str, Metric]:
         """Get all collected metrics.
 
         Returns:
@@ -211,7 +210,7 @@ class MetricsCollector:
         """
         lines = []
 
-        for metric_name, metric in self.metrics.items():
+        for metric in self.metrics.values():
             lines.append(f"# HELP {metric.name} {metric.description}")
             lines.append(f"# TYPE {metric.name} {metric.type}")
 
@@ -222,7 +221,7 @@ class MetricsCollector:
 
         return "\n".join(lines)
 
-    def get_summary(self) -> Dict[str, Any]:
+    def get_summary(self) -> dict[str, Any]:
         """Get metrics summary.
 
         Returns:
@@ -247,7 +246,7 @@ class MetricsCollector:
             "total_errors": len(self.metrics["errors"].points),
         }
 
-    def flush_buffer(self) -> List[Dict[str, Any]]:
+    def flush_buffer(self) -> list[dict[str, Any]]:
         """Flush metrics buffer for export.
 
         Returns:

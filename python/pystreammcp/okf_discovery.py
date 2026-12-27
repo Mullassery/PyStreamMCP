@@ -3,8 +3,7 @@
 Converts discovered MCP systems and tools into OKF documents.
 """
 
-from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 from .okf_core import OKFCatalog, OKFDocType
 
@@ -20,8 +19,8 @@ class MCPSystemToOKF:
         tools_count: int,
         cost_per_query: float = 0.0,
         latency_p99_ms: int = 0,
-        metadata: Optional[Dict[str, Any]] = None,
-    ) -> tuple[str, Dict[str, Any]]:
+        metadata: Optional[dict[str, Any]] = None,
+    ) -> tuple[str, dict[str, Any]]:
         """Render an MCP system as OKF document.
 
         Args:
@@ -77,10 +76,10 @@ class MCPToolToOKF:
         system_id: str,
         cost: float = 0.0,
         latency_p95_ms: int = 0,
-        parameters: Optional[Dict[str, Any]] = None,
-        returns: Optional[Dict[str, Any]] = None,
-        metadata: Optional[Dict[str, Any]] = None,
-    ) -> tuple[str, Dict[str, Any]]:
+        parameters: Optional[dict[str, Any]] = None,
+        returns: Optional[dict[str, Any]] = None,
+        metadata: Optional[dict[str, Any]] = None,
+    ) -> tuple[str, dict[str, Any]]:
         """Render an MCP tool as OKF document.
 
         Args:
@@ -170,7 +169,7 @@ class DiscoveryOKFExporter:
         tools_count: int,
         cost_per_query: float = 0.0,
         latency_p99_ms: int = 0,
-        metadata: Optional[Dict[str, Any]] = None,
+        metadata: Optional[dict[str, Any]] = None,
     ) -> str:
         """Export an MCP system as OKF document.
 
@@ -210,9 +209,9 @@ class DiscoveryOKFExporter:
         system_id: str,
         cost: float = 0.0,
         latency_p95_ms: int = 0,
-        parameters: Optional[Dict[str, Any]] = None,
-        returns: Optional[Dict[str, Any]] = None,
-        metadata: Optional[Dict[str, Any]] = None,
+        parameters: Optional[dict[str, Any]] = None,
+        returns: Optional[dict[str, Any]] = None,
+        metadata: Optional[dict[str, Any]] = None,
     ) -> str:
         """Export an MCP tool as OKF document.
 
@@ -252,10 +251,10 @@ class DiscoveryOKFExporter:
         self,
         plan_id: str,
         objective: str,
-        steps: List[Dict[str, Any]],
+        steps: list[dict[str, Any]],
         estimated_token_savings: float = 0.0,
         estimated_cost_savings: float = 0.0,
-        metadata: Optional[Dict[str, Any]] = None,
+        metadata: Optional[dict[str, Any]] = None,
     ) -> str:
         """Export a query optimization plan as OKF document.
 

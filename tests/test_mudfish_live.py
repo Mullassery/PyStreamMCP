@@ -19,7 +19,7 @@ from pystreammcp.mcp_server import PyStreamMCPServer
 
 
 class _Handler(BaseHTTPRequestHandler):
-    def do_GET(self):  # noqa: N802 - BaseHTTPRequestHandler API
+    def do_GET(self):
         body = b"<html><head><title>local</title></head></html>"
         self.send_response(200)
         self.send_header("Content-Type", "text/html")

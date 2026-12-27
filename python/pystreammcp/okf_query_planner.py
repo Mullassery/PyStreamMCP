@@ -3,9 +3,9 @@
 Generates optimized query plans by reading system metadata from OKF catalog.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
-from .okf_core import OKFCatalog, OKFDocType
+from .okf_core import OKFCatalog
 
 
 class QueryPlanStep:
@@ -37,7 +37,7 @@ class QueryPlanStep:
         self.token_cost = token_cost
         self.okf_ref = okf_ref
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary representation."""
         return {
             "system": self.system_name,
@@ -52,7 +52,7 @@ class QueryPlanStep:
 class QueryPlan:
     """Optimized query plan generated from OKF catalog."""
 
-    def __init__(self, objective: str, steps: List[QueryPlanStep]):
+    def __init__(self, objective: str, steps: list[QueryPlanStep]):
         """Initialize query plan.
 
         Args:
@@ -77,7 +77,7 @@ class QueryPlan:
         """Calculate total token cost of plan."""
         return sum(step.token_cost for step in self.steps)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary representation."""
         return {
             "objective": self.objective,
