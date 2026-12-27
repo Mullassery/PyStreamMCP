@@ -4,8 +4,6 @@ All notable changes to PyStreamMCP will be documented in this file.
 
 ## [Unreleased]
 
-## [3.4.0] - 2026-12-27
-
 ### Fixed
 - `ModelTrainer.load_production_data()` ignored its argument and loaded 50 made-up
   queries. It now reads recorded queries from a JSON Lines file.
@@ -13,6 +11,10 @@ All notable changes to PyStreamMCP will be documented in this file.
   now says the rule-based classifier cannot be trained.
 - `RelevanceModel.train()` measures accuracy on held-out queries, and predictions use
   the learned source weights, which were never applied before.
+
+## [3.4.0] - 2026-12-27
+
+### Fixed
 - The OKF modules can be imported on Python 3.9 again. `python-frontmatter` 1.2.0
   does not work there, so an older version is installed.
 - The `api` extra requires `werkzeug>=3.1.9`. Flask alone allows versions with
