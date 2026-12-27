@@ -88,8 +88,8 @@ layer for coordinating multiple MCP endpoints. The published package is **pure P
 
 **Beta.** Current version **3.3.5** (`Development Status :: 4 - Beta`). The pure-Python
 package is the shipped artifact and is under active hardening; the Rust workspace compiles
-and passes its tests but is not shipped. The most recent pass fixed the Rust build,
-Python `ruff` findings, and a stale integration test — see
+and passes its tests but is not shipped. CI runs `ruff`, the Python tests and the Rust tests
+on every pull request. See
 [`docs/internal/ROADMAP_HONEST.md`](docs/internal/ROADMAP_HONEST.md) for the unhedged status.
 
 ## What is tested
