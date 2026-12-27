@@ -2,11 +2,10 @@
 
 import re
 import shlex
-import subprocess
-import time
 import signal
+import subprocess
 import sys
-from pathlib import Path
+import time
 from typing import Optional
 
 _PACKAGE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
@@ -35,7 +34,7 @@ class DashboardDaemon:
             try:
                 print(f"\n📊 Starting {self.package_name} dashboard daemon...")
                 print(
-                    f"   (Press Ctrl+C to close, use keyboard shortcuts to restore)\n"
+                    "   (Press Ctrl+C to close, use keyboard shortcuts to restore)\n"
                 )
 
                 self.process = subprocess.Popen(
@@ -50,7 +49,7 @@ class DashboardDaemon:
 
                 if self.running:
                     print(
-                        f"\n⚠️  Dashboard closed. Restarting in 2s... (Ctrl+C to stop)"
+                        "\n⚠️  Dashboard closed. Restarting in 2s... (Ctrl+C to stop)"
                     )
                     time.sleep(2)
 

@@ -6,9 +6,9 @@ optimization, discovery, and cost tracking.
 """
 
 import time
-from typing import Optional, Dict, Any, List
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any, Optional
 
 
 @dataclass
@@ -46,7 +46,7 @@ class Agent:
             enable_caching=kwargs.get("enable_caching", True),
             enable_discovery=kwargs.get("enable_discovery", True),
         )
-        self.metrics: Dict[str, Any] = {
+        self.metrics: dict[str, Any] = {
             "queries_executed": 0,
             "total_baseline_tokens": 0,
             "total_optimized_tokens": 0,
@@ -78,7 +78,7 @@ class Agent:
         text: str,
         optimization: Optional[str] = None,
         max_tokens: Optional[int] = None,
-        metadata: Optional[Dict[str, Any]] = None,
+        metadata: Optional[dict[str, Any]] = None,
     ) -> "QueryResult":
         """
         Execute a query with automatic optimization.
@@ -139,7 +139,7 @@ class Agent:
 
         return result
 
-    def get_metrics(self) -> Dict[str, Any]:
+    def get_metrics(self) -> dict[str, Any]:
         """Get agent metrics."""
         return {
             **self.metrics,
@@ -169,8 +169,8 @@ class QueryResult:
     baseline_tokens: int
     optimized_tokens: int
     cost_reduction_percent: float
-    contexts: List[Dict[str, Any]]
-    optimization_applied: List[str]
+    contexts: list[dict[str, Any]]
+    optimization_applied: list[str]
     execution_time_ms: int
     timestamp: datetime = None
 

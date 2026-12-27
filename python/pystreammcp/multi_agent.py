@@ -1,8 +1,9 @@
 """Multi-agent context sharing and collaboration for PyStreamMCP."""
 
-from datetime import datetime, timezone
-from typing import Dict, List, Optional
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Optional
+
 from .context import Context
 
 
@@ -14,7 +15,7 @@ class SharedContext:
     original_query: str
     optimized_context: Context
     usage_count: int
-    agents_using: List[str]
+    agents_using: list[str]
     created_at: str
     cost_savings: float
 
@@ -34,8 +35,8 @@ class ContextHub:
 
     def __init__(self):
         """Initialize context hub."""
-        self.shared_contexts: Dict[str, SharedContext] = {}
-        self.agent_collaborations: Dict[str, List[str]] = {}
+        self.shared_contexts: dict[str, SharedContext] = {}
+        self.agent_collaborations: dict[str, list[str]] = {}
 
     def register_context(
         self, context_id: str, query: str, context: Context, cost_savings: float = 0.0
@@ -53,7 +54,7 @@ class ContextHub:
         self.shared_contexts[context_id] = shared
         return context_id
 
-    def query_shared_contexts(self, query: str, limit: int = 10) -> List[SharedContext]:
+    def query_shared_contexts(self, query: str, limit: int = 10) -> list[SharedContext]:
         """Find shared contexts relevant to a query."""
         query_lower = query.lower()
         results = [
@@ -110,16 +111,16 @@ class ContextHub:
         """Get number of collaborating agents."""
         return len(self.agent_collaborations)
 
-    def get_top_agents(self, limit: int = 10) -> List[tuple[str, float]]:
+    def get_top_agents(self, limit: int = 10) -> list[tuple[str, float]]:
         """Get agents ranked by collaboration score."""
         scores = [
             (agent_id, self.agent_collaboration_score(agent_id))
-            for agent_id in self.agent_collaborations.keys()
+            for agent_id in self.agent_collaborations
         ]
         scores.sort(key=lambda x: -x[1])
         return scores[:limit]
 
-    def context_reuse_summary(self) -> Dict[str, float]:
+    def context_reuse_summary(self) -> dict[str, float]:
         """Get summary of context reuse patterns."""
         return {
             "total_contexts": self.context_count(),

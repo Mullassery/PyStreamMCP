@@ -4,16 +4,18 @@ These modules do not import or construct the real frameworks and are not
 third-party integration tests. They are experimental and opt-in guarded.
 """
 
-import pytest
 import asyncio
-from pystreammcp.adapters import AdapterConfig, FrameworkType, AdapterRegistry
+
+import pytest
+from pystreammcp.adapters import AdapterConfig, AdapterRegistry, FrameworkType
 from pystreammcp.experimental import (
     EXPERIMENTAL_ENV_VAR,
     ExperimentalIntegrationError,
 )
-from pystreammcp.integrations.crewai import CrewAIAdapter, PyStreamMCPTool as CrewAITool
-from pystreammcp.integrations.pydantic_ai import PydanticAIAdapter
+from pystreammcp.integrations.crewai import CrewAIAdapter
+from pystreammcp.integrations.crewai import PyStreamMCPTool as CrewAITool
 from pystreammcp.integrations.haystack import HaystackAdapter
+from pystreammcp.integrations.pydantic_ai import PydanticAIAdapter
 
 
 @pytest.fixture(autouse=True)

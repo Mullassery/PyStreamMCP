@@ -4,17 +4,17 @@ Provides HTTP API for query planning, context discovery, and cost optimization.
 Integrates with workflow orchestration tools and LLM frameworks.
 """
 
-from typing import Dict, Any, List, Optional
-from fastapi import FastAPI, HTTPException, Query as QueryParam
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
-from contextlib import asynccontextmanager
 import logging
+from contextlib import asynccontextmanager
+from typing import Any, Optional
 
-from .adapters import AdapterRegistry, AdapterConfig, FrameworkType, QueryResult
+from fastapi import FastAPI, HTTPException
+from fastapi import Query as QueryParam
+from pydantic import BaseModel, Field
+
+from .adapters import AdapterRegistry
 from .agent import Agent
 from .discovery import SourceRegistry
-
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ class QueryResponse(BaseModel):
     optimized_tokens: int
     cost_reduction_percent: float
     execution_time_ms: float
-    context: Dict[str, Any]
+    context: dict[str, Any]
 
 
 class DiscoveryRequest(BaseModel):
@@ -56,7 +56,7 @@ class DiscoveryResponse(BaseModel):
     """Discovery response with sources."""
 
     status: str
-    sources: List[Dict[str, Any]]
+    sources: list[dict[str, Any]]
     total_sources: int
 
 
@@ -66,7 +66,7 @@ class SourceRegistration(BaseModel):
     name: str = Field(..., description="Unique source name")
     description: str = Field(..., description="What this source contains, in plain text")
     type: str = Field("unknown", description="Source type, e.g. database, api, docs")
-    tags: List[str] = Field(default_factory=list, description="Optional keyword tags")
+    tags: list[str] = Field(default_factory=list, description="Optional keyword tags")
 
 
 class OptimizationRequest(BaseModel):
@@ -85,7 +85,7 @@ class OptimizationResponse(BaseModel):
     baseline_tokens: int
     optimized_tokens: int
     cost_reduction_percent: float
-    techniques: List[str]
+    techniques: list[str]
 
 
 class AgentConfig(BaseModel):
@@ -113,7 +113,7 @@ class HealthResponse(BaseModel):
 
     status: str
     version: str
-    adapters: List[str]
+    adapters: list[str]
 
 
 # API Server
@@ -126,7 +126,7 @@ class PyStreamMCPAPI:
         """Initialize API server."""
         self.title = title
         self.version = version
-        self.agents: Dict[str, Agent] = {}
+        self.agents: dict[str, Agent] = {}
         self.registry = SourceRegistry()
         self.app = self._create_app()
 
@@ -264,7 +264,7 @@ class PyStreamMCPAPI:
             }
 
         @app.post("/query/batch")
-        async def batch_query(agent_id: Optional[str] = None, texts: Optional[List[str]] = None):
+        async def batch_query(agent_id: Optional[str] = None, texts: Optional[list[str]] = None):
             """Execute multiple queries."""
             agent = self._get_agent(agent_id)
             texts = texts or []
@@ -289,7 +289,7 @@ class PyStreamMCPAPI:
             }
 
         # Discovery Endpoints
-        @app.post("/sources", response_model=Dict[str, Any])
+        @app.post("/sources", response_model=dict[str, Any])
         async def register_source(source: SourceRegistration):
             """Register a data source so /discover can find it."""
             self.registry.register(

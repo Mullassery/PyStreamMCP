@@ -4,8 +4,7 @@ Enables n8n, Power Automate, UiPath, and Automation Anywhere
 to integrate PyStreamMCP for intelligent workflow automation.
 """
 
-from typing import Dict, Any, Optional
-import json
+from typing import Any, Optional
 
 from pystreammcp import Agent
 from pystreammcp.discovery import SourceRegistry
@@ -35,7 +34,7 @@ class N8nWebhookTrigger:
         self.agent_id = agent_id
         self.registry = registry if registry is not None else SourceRegistry()
 
-    def handle_query(self, body: Dict[str, Any]) -> Dict[str, Any]:
+    def handle_query(self, body: dict[str, Any]) -> dict[str, Any]:
         """Handle incoming webhook request.
 
         Args:
@@ -65,7 +64,7 @@ class N8nWebhookTrigger:
             "success": True,
         }
 
-    def handle_discovery(self, body: Dict[str, Any]) -> Dict[str, Any]:
+    def handle_discovery(self, body: dict[str, Any]) -> dict[str, Any]:
         """Handle discovery webhook.
 
         Uses the real `SourceRegistry.discover()` instead of fabricating
@@ -85,7 +84,7 @@ class N8nWebhookTrigger:
             "success": True,
         }
 
-    def get_webhook_spec(self) -> Dict[str, Any]:
+    def get_webhook_spec(self) -> dict[str, Any]:
         """Get OpenAPI spec for n8n webhook registration."""
         return {
             "name": "PyStreamMCP",
@@ -138,7 +137,7 @@ class PowerAutomateConnector:
         """
         self.api_base = api_base
 
-    def query(self, text: str, agent_id: str) -> Dict[str, Any]:
+    def query(self, text: str, agent_id: str) -> dict[str, Any]:
         """Execute query via Power Automate.
 
         Args:
@@ -161,7 +160,7 @@ class PowerAutomateConnector:
             "executionTimeMs": result.execution_time_ms,
         }
 
-    def get_custom_connector_spec(self) -> Dict[str, Any]:
+    def get_custom_connector_spec(self) -> dict[str, Any]:
         """Get OpenAPI spec for Power Automate custom connector."""
         return {
             "swagger": "2.0",
@@ -220,7 +219,7 @@ class RoboticProcessAdapter:
         """
         self.agent_id = agent_id
 
-    def execute_query_activity(self, query_text: str) -> Dict[str, Any]:
+    def execute_query_activity(self, query_text: str) -> dict[str, Any]:
         """Execute query as RPA activity.
 
         UiPath Usage:
@@ -254,7 +253,7 @@ class RoboticProcessAdapter:
             "message": f"Query optimized: {result.cost_reduction_percent:.1f}% reduction",
         }
 
-    def execute_batch_activity(self, queries: list) -> Dict[str, Any]:
+    def execute_batch_activity(self, queries: list) -> dict[str, Any]:
         """Execute multiple queries in a batch RPA process.
 
         Args:
@@ -296,7 +295,7 @@ class RoboticProcessAdapter:
             "success": True,
         }
 
-    def get_uipath_activity_spec(self) -> Dict[str, Any]:
+    def get_uipath_activity_spec(self) -> dict[str, Any]:
         """Get UiPath activity specification."""
         return {
             "name": "PyStreamMCP Query",
@@ -312,7 +311,7 @@ class RoboticProcessAdapter:
             },
         }
 
-    def get_automation_anywhere_spec(self) -> Dict[str, Any]:
+    def get_automation_anywhere_spec(self) -> dict[str, Any]:
         """Get Automation Anywhere command specification."""
         return {
             "name": "PyStreamMCP Query",

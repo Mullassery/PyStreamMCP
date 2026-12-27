@@ -4,9 +4,9 @@ Automatically classify and tag prompts for better optimization
 and context routing.
 """
 
-from typing import Dict, List, Any, Optional, Set
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any, Optional
 
 
 class PromptIntent(str, Enum):
@@ -48,12 +48,12 @@ class PromptAnalysis:
     text: str
     intent: PromptIntent
     complexity: PromptComplexity
-    tags: List[PromptTag] = field(default_factory=list)
+    tags: list[PromptTag] = field(default_factory=list)
     domain: Optional[str] = None  # finance, healthcare, retail, etc.
     requires_context: bool = False
     estimated_tokens: int = 0
     quality_score: float = 0.0  # 0-1
-    dependencies: List[str] = field(default_factory=list)
+    dependencies: list[str] = field(default_factory=list)
 
 
 class PromptClassifier:
@@ -149,8 +149,8 @@ class PromptClassifier:
             ],
         }
 
-        self.training_data: List[PromptAnalysis] = []
-        self.tag_cache: Dict[str, Set[str]] = {}
+        self.training_data: list[PromptAnalysis] = []
+        self.tag_cache: dict[str, set[str]] = {}
 
     def analyze(self, prompt_text: str) -> PromptAnalysis:
         """Analyze a prompt and extract tags.
@@ -247,7 +247,7 @@ class PromptClassifier:
         intent: PromptIntent,
         complexity: PromptComplexity,
         domain: Optional[str],
-    ) -> List[PromptTag]:
+    ) -> list[PromptTag]:
         """Generate tags for prompt."""
         tags = []
 
@@ -313,7 +313,7 @@ class PromptClassifier:
         return tags
 
     def _calculate_quality_score(
-        self, prompt_text: str, tags: List[PromptTag]
+        self, prompt_text: str, tags: list[PromptTag]
     ) -> float:
         """Calculate prompt quality score."""
         score = 0.5  # Base score
@@ -333,7 +333,7 @@ class PromptClassifier:
 
         return min(1.0, score)
 
-    def _detect_dependencies(self, prompt_lower: str) -> List[str]:
+    def _detect_dependencies(self, prompt_lower: str) -> list[str]:
         """Detect prompt dependencies."""
         dependencies = []
 
@@ -356,7 +356,7 @@ class PromptClassifier:
         """
         self.training_data.append(analysis)
 
-    def train(self) -> Dict[str, Any]:
+    def train(self) -> dict[str, Any]:
         """Train classifier on accumulated data.
 
         Returns:
@@ -379,7 +379,7 @@ class PromptClassifier:
             "complexity_accuracy": min(0.99, complexity_accuracy),
         }
 
-    def batch_analyze(self, prompts: List[str]) -> List[PromptAnalysis]:
+    def batch_analyze(self, prompts: list[str]) -> list[PromptAnalysis]:
         """Analyze multiple prompts.
 
         Args:
@@ -390,7 +390,7 @@ class PromptClassifier:
         """
         return [self.analyze(p) for p in prompts]
 
-    def get_routing_strategy(self, analysis: PromptAnalysis) -> Dict[str, Any]:
+    def get_routing_strategy(self, analysis: PromptAnalysis) -> dict[str, Any]:
         """Get recommended routing strategy based on analysis.
 
         Args:

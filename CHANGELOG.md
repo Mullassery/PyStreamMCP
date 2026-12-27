@@ -4,6 +4,18 @@ All notable changes to PyStreamMCP will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- The OKF modules can be imported on Python 3.9 again. `python-frontmatter` 1.2.0
+  does not work there, so an older version is installed.
+- The `api` extra requires `werkzeug>=3.1.9`. Flask alone allows versions with
+  known vulnerabilities.
+- `rust-toolchain.toml` uses the stable channel. The old pin, 1.81, could not
+  read the dependencies, so the Rust workspace did not build without an override.
+
+### Internal
+- All `ruff` findings are fixed and the project's rules are in `pyproject.toml`.
+  The lint and Rust checks in CI now block a merge.
+
 ### Changed
 - Made the integration support matrix honest. Only `langchain`, `llamaindex`,
   and `semantic-kernel` are supported, real-tested extras. Removed the

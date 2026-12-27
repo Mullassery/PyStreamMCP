@@ -12,7 +12,6 @@ actual Click group via `CliRunner`, which is what both the installed
 import json
 
 from click.testing import CliRunner
-
 from pystreammcp.cli import cli
 
 

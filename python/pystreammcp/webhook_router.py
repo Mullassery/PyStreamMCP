@@ -1,9 +1,9 @@
 """Event-driven MCP orchestration router for cross-project tool discovery and routing"""
 
 import logging
-from typing import Any, Dict, List, Optional, Tuple
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -15,8 +15,8 @@ class Tool:
     name: str
     project_name: str
     description: str
-    input_schema: Dict[str, Any] = field(default_factory=dict)
-    output_schema: Dict[str, Any] = field(default_factory=dict)
+    input_schema: dict[str, Any] = field(default_factory=dict)
+    output_schema: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -26,11 +26,11 @@ class MCPEndpoint:
     project_name: str
     port: int
     mcp_version: str
-    tools: List[Tool] = field(default_factory=list)
+    tools: list[Tool] = field(default_factory=list)
     status: str = "healthy"  # healthy, degraded, unavailable
-    health_metrics: Dict[str, Any] = field(default_factory=dict)
+    health_metrics: dict[str, Any] = field(default_factory=dict)
     last_heartbeat: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    fallback_endpoints: List[str] = field(default_factory=list)
+    fallback_endpoints: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -40,11 +40,11 @@ class ToolInvocation:
     tool_name: str
     project_name: str
     invocation_id: str
-    params: Dict[str, Any]
+    params: dict[str, Any]
     chain_id: Optional[str] = None
     position_in_chain: int = 0
     total_chain_length: int = 1
-    upstream_results: List[Dict[str, Any]] = field(default_factory=list)
+    upstream_results: list[dict[str, Any]] = field(default_factory=list)
     user_id: Optional[str] = None
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
@@ -53,12 +53,12 @@ class ServiceRegistry:
     """Track availability of all MCPs and tools across 19 projects"""
 
     def __init__(self):
-        self.endpoints: Dict[str, MCPEndpoint] = {}
-        self.tools_by_name: Dict[str, List[Tuple[str, MCPEndpoint]]] = (
+        self.endpoints: dict[str, MCPEndpoint] = {}
+        self.tools_by_name: dict[str, list[tuple[str, MCPEndpoint]]] = (
             {}
         )  # tool_name -> [(project, endpoint)]
-        self.tools_by_project: Dict[str, List[Tool]] = {}  # project_name -> [tools]
-        self.health_history: Dict[str, List[Dict[str, Any]]] = (
+        self.tools_by_project: dict[str, list[Tool]] = {}  # project_name -> [tools]
+        self.health_history: dict[str, list[dict[str, Any]]] = (
             {}
         )  # project_name -> [health_checks]
         self.max_history_size = 100
@@ -99,11 +99,11 @@ class ServiceRegistry:
 
             logger.info(f"MCP endpoint unregistered: {project_name}")
 
-    def get_available_mcps(self) -> List[MCPEndpoint]:
+    def get_available_mcps(self) -> list[MCPEndpoint]:
         """Get all available MCPs"""
         return [e for e in self.endpoints.values() if e.status == "healthy"]
 
-    def find_tool(self, tool_name: str) -> Optional[Tuple[str, MCPEndpoint]]:
+    def find_tool(self, tool_name: str) -> Optional[tuple[str, MCPEndpoint]]:
         """Find a tool in any available MCP"""
         if tool_name not in self.tools_by_name:
             return None
@@ -115,7 +115,7 @@ class ServiceRegistry:
 
         return None
 
-    def find_tool_fallback(self, tool_name: str) -> Optional[Tuple[str, MCPEndpoint]]:
+    def find_tool_fallback(self, tool_name: str) -> Optional[tuple[str, MCPEndpoint]]:
         """Find fallback for tool (includes degraded MCPs)"""
         if tool_name not in self.tools_by_name:
             return None
@@ -127,12 +127,12 @@ class ServiceRegistry:
 
         return None
 
-    def get_tools_by_project(self, project_name: str) -> List[Tool]:
+    def get_tools_by_project(self, project_name: str) -> list[Tool]:
         """Get all tools in a project"""
         return self.tools_by_project.get(project_name, [])
 
     def mark_mcp_available(
-        self, project_name: str, metrics: Optional[Dict[str, Any]] = None
+        self, project_name: str, metrics: Optional[dict[str, Any]] = None
     ) -> None:
         """Mark MCP as available"""
         if project_name in self.endpoints:
@@ -158,7 +158,7 @@ class ServiceRegistry:
             self.endpoints[project_name].status = "degraded"
             logger.warning(f"MCP marked degraded: {project_name}")
 
-    def update_health_metrics(self, project_name: str, metrics: Dict[str, Any]) -> None:
+    def update_health_metrics(self, project_name: str, metrics: dict[str, Any]) -> None:
         """Update health metrics for MCP"""
         if project_name in self.endpoints:
             self.endpoints[project_name].health_metrics = metrics
@@ -181,7 +181,7 @@ class ServiceRegistry:
                     -self.max_history_size :
                 ]
 
-    def get_registry_snapshot(self) -> Dict[str, Any]:
+    def get_registry_snapshot(self) -> dict[str, Any]:
         """Get current registry state"""
         return {
             "total_mcps": len(self.endpoints),
@@ -205,16 +205,16 @@ class ToolChainOrchestrator:
 
     def __init__(self, service_registry: ServiceRegistry):
         self.registry = service_registry
-        self.invocation_history: Dict[str, Dict[str, Any]] = {}
+        self.invocation_history: dict[str, dict[str, Any]] = {}
         self.max_history_size = 1000
 
     async def route_tool_invocation(
         self,
         tool_name: str,
-        params: Dict[str, Any],
-        chain_context: Optional[Dict[str, Any]] = None,
+        params: dict[str, Any],
+        chain_context: Optional[dict[str, Any]] = None,
         user_id: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Route tool invocation to appropriate MCP"""
         chain_id = chain_context.get("chain_id") if chain_context else None
         position = chain_context.get("position_in_chain", 0) if chain_context else 0
@@ -280,10 +280,10 @@ class ToolChainOrchestrator:
 
     async def cascade_on_result(
         self,
-        tool_result: Dict[str, Any],
-        cascade_triggers: List[Dict[str, Any]],
+        tool_result: dict[str, Any],
+        cascade_triggers: list[dict[str, Any]],
         invocation_id: str,
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """Cascade tool result to dependent tools"""
         cascaded_results = []
 
@@ -321,7 +321,7 @@ class ToolChainOrchestrator:
 
         return cascaded_results
 
-    def find_fallback_tool(self, tool_name: str) -> Optional[Tuple[str, str]]:
+    def find_fallback_tool(self, tool_name: str) -> Optional[tuple[str, str]]:
         """Find fallback for tool"""
         result = self.registry.find_tool_fallback(tool_name)
         if result:
@@ -329,7 +329,7 @@ class ToolChainOrchestrator:
             return (project_name, f"http://localhost:{endpoint.port}")
         return None
 
-    def _check_cascade_condition(self, result: Dict[str, Any], condition: str) -> bool:
+    def _check_cascade_condition(self, result: dict[str, Any], condition: str) -> bool:
         """Check if cascade condition is met"""
         if condition == "always":
             return True
@@ -339,7 +339,7 @@ class ToolChainOrchestrator:
             return result.get("status") == "error"
         return False
 
-    def get_invocation_status(self, invocation_id: str) -> Optional[Dict[str, Any]]:
+    def get_invocation_status(self, invocation_id: str) -> Optional[dict[str, Any]]:
         """Get status of specific invocation"""
         return self.invocation_history.get(invocation_id)
 
@@ -349,16 +349,16 @@ class FallbackManager:
 
     def __init__(self, service_registry: ServiceRegistry):
         self.registry = service_registry
-        self.fallback_mappings: Dict[str, List[str]] = (
+        self.fallback_mappings: dict[str, list[str]] = (
             {}
         )  # tool_name -> [fallback_tools]
-        self.retry_queue: List[Dict[str, Any]] = []
+        self.retry_queue: list[dict[str, Any]] = []
         self.max_queue_size = 10000
 
     def register_fallback(
         self,
         primary_tool: str,
-        fallback_tools: List[str],
+        fallback_tools: list[str],
     ) -> None:
         """Register fallback tools for a primary tool"""
         self.fallback_mappings[primary_tool] = fallback_tools
@@ -369,9 +369,9 @@ class FallbackManager:
     async def invoke_with_fallback(
         self,
         tool_name: str,
-        params: Dict[str, Any],
+        params: dict[str, Any],
         fallback_enabled: bool = True,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Invoke tool with fallback support"""
         result = self.registry.find_tool(tool_name)
 
@@ -409,7 +409,7 @@ class FallbackManager:
             "queued_for_retry": True,
         }
 
-    async def retry_queue_processor(self) -> Dict[str, int]:
+    async def retry_queue_processor(self) -> dict[str, int]:
         """Process retry queue"""
         processed = {"retried": 0, "succeeded": 0, "failed": 0}
 
@@ -430,7 +430,7 @@ class FallbackManager:
 
         return processed
 
-    def _queue_for_retry(self, tool_name: str, params: Dict[str, Any]) -> None:
+    def _queue_for_retry(self, tool_name: str, params: dict[str, Any]) -> None:
         """Queue tool for retry"""
         if len(self.retry_queue) < self.max_queue_size:
             self.retry_queue.append(
@@ -442,7 +442,7 @@ class FallbackManager:
             )
             logger.info(f"Tool queued for retry: {tool_name}")
 
-    def get_retry_queue_status(self) -> Dict[str, Any]:
+    def get_retry_queue_status(self) -> dict[str, Any]:
         """Get retry queue status"""
         return {
             "queue_size": len(self.retry_queue),
@@ -459,7 +459,7 @@ class EventRouter:
         self.tool_orchestrator = ToolChainOrchestrator(self.service_registry)
         self.fallback_manager = FallbackManager(self.service_registry)
 
-    async def route(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def route(self, event: dict[str, Any]) -> dict[str, Any]:
         """Route orchestration event"""
         event_type = event.get("event_type")
 
@@ -477,7 +477,7 @@ class EventRouter:
             logger.warning(f"Unknown event type: {event_type}")
             return {"status": "unhandled", "event_type": event_type}
 
-    def _handle_mcp_available(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    def _handle_mcp_available(self, event: dict[str, Any]) -> dict[str, Any]:
         """Handle MCP availability event"""
         data = event.get("data", {})
         endpoint = MCPEndpoint(
@@ -496,7 +496,7 @@ class EventRouter:
         self.service_registry.register_mcp_endpoint(endpoint)
         return {"status": "registered", "project_name": endpoint.project_name}
 
-    def _handle_mcp_unavailable(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    def _handle_mcp_unavailable(self, event: dict[str, Any]) -> dict[str, Any]:
         """Handle MCP unavailability event"""
         data = event.get("data", {})
         project_name = data.get("project_name")
@@ -504,7 +504,7 @@ class EventRouter:
         self.service_registry.mark_mcp_unavailable(project_name, reason)
         return {"status": "unavailable", "project_name": project_name}
 
-    async def _handle_tool_invoked(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def _handle_tool_invoked(self, event: dict[str, Any]) -> dict[str, Any]:
         """Handle tool invocation event"""
         data = event.get("data", {})
         return await self.tool_orchestrator.route_tool_invocation(
@@ -514,7 +514,7 @@ class EventRouter:
             user_id=data.get("user_id"),
         )
 
-    async def _handle_tool_result(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def _handle_tool_result(self, event: dict[str, Any]) -> dict[str, Any]:
         """Handle tool result event"""
         data = event.get("data", {})
         cascades = await self.tool_orchestrator.cascade_on_result(
@@ -524,7 +524,7 @@ class EventRouter:
         )
         return {"status": "result_processed", "cascades": cascades}
 
-    def _handle_health_update(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    def _handle_health_update(self, event: dict[str, Any]) -> dict[str, Any]:
         """Handle health update event"""
         data = event.get("data", {})
         self.service_registry.update_health_metrics(
@@ -533,7 +533,7 @@ class EventRouter:
         )
         return {"status": "health_updated", "project_name": data.get("project_name")}
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """Get router status"""
         return {
             "status": "healthy",

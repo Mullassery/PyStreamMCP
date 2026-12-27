@@ -24,7 +24,7 @@ This module provides:
     instead of computing a result.
 """
 
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 from .adapters import AdapterConfig, AgentFrameworkAdapter, QueryResult
 
@@ -63,13 +63,13 @@ class MockAdapter(AgentFrameworkAdapter):
     async def query_async(self, text: str, intent: str = "retrieve", **kwargs) -> QueryResult:
         return self.query(text, intent, **kwargs)
 
-    def discover(self, context: str, **kwargs) -> Dict[str, Any]:
+    def discover(self, context: str, **kwargs) -> dict[str, Any]:
         return {
             "sources": [{"name": "source_1", "relevance": 0.95}],
             "total": 1,
         }
 
-    async def discover_async(self, context: str, **kwargs) -> Dict[str, Any]:
+    async def discover_async(self, context: str, **kwargs) -> dict[str, Any]:
         return self.discover(context, **kwargs)
 
     def optimize(self, query_text: str, strategy: Optional[str] = None, **kwargs) -> QueryResult:
@@ -108,10 +108,10 @@ class FailingAdapter(AgentFrameworkAdapter):
     async def query_async(self, text: str, intent: str = "retrieve", **kwargs) -> QueryResult:
         raise self.failure
 
-    def discover(self, context: str, **kwargs) -> Dict[str, Any]:
+    def discover(self, context: str, **kwargs) -> dict[str, Any]:
         raise self.failure
 
-    async def discover_async(self, context: str, **kwargs) -> Dict[str, Any]:
+    async def discover_async(self, context: str, **kwargs) -> dict[str, Any]:
         raise self.failure
 
     def optimize(self, query_text: str, strategy: Optional[str] = None, **kwargs) -> QueryResult:

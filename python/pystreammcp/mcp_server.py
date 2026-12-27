@@ -5,14 +5,13 @@ query planning, discovery, and optimization as MCP tools.
 """
 
 import logging
-from typing import Any, Dict, List, Literal, Optional, Type
 from dataclasses import dataclass
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, ValidationError
 
 from .agent import Agent
 from .discovery import SourceRegistry
-
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +50,7 @@ class RegisterSourceToolArgs(BaseModel):
         ..., min_length=1, description="What this source contains, in plain text"
     )
     type: str = Field("unknown", description="Source type, e.g. database, api, docs")
-    tags: List[str] = Field(default_factory=list, description="Optional keyword tags")
+    tags: list[str] = Field(default_factory=list, description="Optional keyword tags")
 
 
 class OptimizeToolArgs(BaseModel):
@@ -80,7 +79,7 @@ class CrawlToolArgs(BaseModel):
     )
 
 
-_TOOL_ARG_MODELS: Dict[str, Type[BaseModel]] = {
+_TOOL_ARG_MODELS: dict[str, type[BaseModel]] = {
     "pystreammcp_query": QueryToolArgs,
     "pystreammcp_discover": DiscoverToolArgs,
     "pystreammcp_register_source": RegisterSourceToolArgs,
@@ -89,7 +88,7 @@ _TOOL_ARG_MODELS: Dict[str, Type[BaseModel]] = {
 }
 
 
-def _validation_error_response(name: str, error: ValidationError) -> Dict[str, Any]:
+def _validation_error_response(name: str, error: ValidationError) -> dict[str, Any]:
     return {
         "status": "error",
         "message": f"Invalid arguments for tool '{name}'",
@@ -110,7 +109,7 @@ class MCPTool:
 
     name: str
     description: str
-    input_schema: Dict[str, Any]
+    input_schema: dict[str, Any]
 
 
 class PyStreamMCPServer:
@@ -137,7 +136,7 @@ class PyStreamMCPServer:
         self.registry = SourceRegistry()
         self.tools = self._define_tools()
 
-    def _define_tools(self) -> Dict[str, MCPTool]:
+    def _define_tools(self) -> dict[str, MCPTool]:
         """Define MCP tools. `input_schema` is generated from the Pydantic
         arg models above, so the advertised schema and the schema actually
         enforced at call time can't drift apart."""
@@ -172,7 +171,7 @@ class PyStreamMCPServer:
             ),
         }
 
-    def get_tools(self) -> List[Dict[str, Any]]:
+    def get_tools(self) -> list[dict[str, Any]]:
         """Get available tools in MCP format.
 
         Returns:
@@ -190,9 +189,9 @@ class PyStreamMCPServer:
     def call_tool(
         self,
         name: str,
-        arguments: Dict[str, Any],
+        arguments: dict[str, Any],
         auth_token: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Call a tool by name.
 
         Validates `arguments` against the tool's Pydantic arg model before
@@ -253,7 +252,7 @@ class PyStreamMCPServer:
                 "error_type": type(e).__name__,
             }
 
-    def _tool_query(self, args: QueryToolArgs) -> Dict[str, Any]:
+    def _tool_query(self, args: QueryToolArgs) -> dict[str, Any]:
         """Execute query tool."""
         result = self.agent.query(args.text)
 
@@ -272,7 +271,7 @@ class PyStreamMCPServer:
             },
         }
 
-    def _tool_discover(self, args: DiscoverToolArgs) -> Dict[str, Any]:
+    def _tool_discover(self, args: DiscoverToolArgs) -> dict[str, Any]:
         """Execute discovery tool.
 
         Ranks *registered* sources (see pystreammcp_register_source) by
@@ -287,7 +286,7 @@ class PyStreamMCPServer:
             "total_sources": len(sources),
         }
 
-    def _tool_register_source(self, args: RegisterSourceToolArgs) -> Dict[str, Any]:
+    def _tool_register_source(self, args: RegisterSourceToolArgs) -> dict[str, Any]:
         """Register a data source for discovery."""
         self.registry.register(
             name=args.name,
@@ -298,7 +297,7 @@ class PyStreamMCPServer:
 
         return {"status": "success", "name": args.name}
 
-    def _tool_optimize(self, args: OptimizeToolArgs) -> Dict[str, Any]:
+    def _tool_optimize(self, args: OptimizeToolArgs) -> dict[str, Any]:
         """Execute optimization tool."""
         result = self.agent.query(args.text)
 
@@ -317,7 +316,7 @@ class PyStreamMCPServer:
             ],
         }
 
-    def _tool_crawl(self, args: CrawlToolArgs) -> Dict[str, Any]:
+    def _tool_crawl(self, args: CrawlToolArgs) -> dict[str, Any]:
         """Fetch and crawl a website with MudFish and return its pages.
 
         `mudfish` (the Rust engine's native Python binding) is an optional
@@ -376,7 +375,7 @@ class PyStreamMCPServer:
             },
         }
 
-    def process_message(self, message: Dict[str, Any]) -> Dict[str, Any]:
+    def process_message(self, message: dict[str, Any]) -> dict[str, Any]:
         """Process an MCP message.
 
         Args:

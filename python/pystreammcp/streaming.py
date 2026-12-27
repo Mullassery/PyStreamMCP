@@ -1,7 +1,8 @@
 """Streaming context windows for progressive retrieval in PyStreamMCP."""
 
-from typing import List, Optional
 from dataclasses import dataclass
+from typing import Optional
+
 from .context import Context
 
 
@@ -22,7 +23,7 @@ class ContextStream:
     def __init__(self, query_id: str, token_budget: int):
         """Initialize context stream."""
         self.query_id = query_id
-        self.chunks: List[StreamedContext] = []
+        self.chunks: list[StreamedContext] = []
         self.current_chunk = 0
         self.token_budget = token_budget
         self.tokens_used = 0
@@ -58,7 +59,7 @@ class ContextStream:
             return chunk
         return None
 
-    def take_until_budget(self, budget: int) -> List[StreamedContext]:
+    def take_until_budget(self, budget: int) -> list[StreamedContext]:
         """Get all chunks up to a token budget."""
         results = []
         accumulated = 0

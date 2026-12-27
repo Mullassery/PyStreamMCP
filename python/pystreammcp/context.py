@@ -1,9 +1,9 @@
 """Context types for PyStreamMCP."""
 
-from typing import Optional, Dict, Any, List
-from enum import Enum
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import Enum
+from typing import Any
 
 
 class ContextType(str, Enum):
@@ -22,7 +22,7 @@ class Context:
     """Context information for queries."""
 
     context_type: ContextType
-    content: Dict[str, Any]
+    content: dict[str, Any]
     source: str
     relevance_score: float = 1.0
     token_count: int = 0
@@ -52,7 +52,7 @@ class ContextWindow:
     """Window of contexts for a query."""
 
     query_id: str
-    contexts: List[Context] = field(default_factory=list)
+    contexts: list[Context] = field(default_factory=list)
     token_budget: int = 2000
     total_tokens: int = 0
 

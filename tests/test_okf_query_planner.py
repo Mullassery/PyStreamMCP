@@ -4,7 +4,6 @@ import tempfile
 from pathlib import Path
 
 import pytest
-
 from pystreammcp.okf_core import OKFCatalog
 from pystreammcp.okf_discovery import DiscoveryOKFExporter
 from pystreammcp.okf_query_planner import OKFQueryPlanner, QueryPlan, QueryPlanStep

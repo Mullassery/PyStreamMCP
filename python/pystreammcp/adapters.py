@@ -6,9 +6,9 @@ experimental helper modules that are not real vendor integrations.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
 from dataclasses import dataclass
 from enum import Enum
+from typing import Any, ClassVar, Optional
 
 
 class FrameworkType(str, Enum):
@@ -31,7 +31,7 @@ class AdapterConfig:
     name: str
     optimization_strategy: str = "balanced"
     max_tokens: int = 2000
-    custom_config: Optional[Dict[str, Any]] = None
+    custom_config: Optional[dict[str, Any]] = None
 
 
 @dataclass
@@ -45,8 +45,8 @@ class QueryResult:
     optimized_tokens: int
     cost_reduction_percent: float
     execution_time_ms: float
-    context: Dict[str, Any]
-    metadata: Optional[Dict[str, Any]] = None
+    context: dict[str, Any]
+    metadata: Optional[dict[str, Any]] = None
 
 
 class AgentFrameworkAdapter(ABC):
@@ -79,7 +79,6 @@ class AgentFrameworkAdapter(ABC):
         Returns:
             QueryResult with optimized context and metrics
         """
-        pass
 
     @abstractmethod
     async def query_async(
@@ -95,10 +94,9 @@ class AgentFrameworkAdapter(ABC):
         Returns:
             QueryResult with optimized context and metrics
         """
-        pass
 
     @abstractmethod
-    def discover(self, context: str, **kwargs) -> Dict[str, Any]:
+    def discover(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover relevant data sources.
 
         Args:
@@ -108,12 +106,10 @@ class AgentFrameworkAdapter(ABC):
         Returns:
             Discovered sources with relevance scores
         """
-        pass
 
     @abstractmethod
-    async def discover_async(self, context: str, **kwargs) -> Dict[str, Any]:
+    async def discover_async(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover sources asynchronously."""
-        pass
 
     @abstractmethod
     def optimize(
@@ -129,21 +125,19 @@ class AgentFrameworkAdapter(ABC):
         Returns:
             Optimized query result
         """
-        pass
 
     @abstractmethod
     async def optimize_async(
         self, query_text: str, strategy: Optional[str] = None, **kwargs
     ) -> QueryResult:
         """Optimize query asynchronously."""
-        pass
 
     @property
     def is_async_capable(self) -> bool:
         """Whether this adapter supports async operations."""
         return True
 
-    def get_tools(self) -> List[Dict[str, Any]]:
+    def get_tools(self) -> list[dict[str, Any]]:
         """Get available tools for the framework.
 
         Returns:
@@ -171,8 +165,8 @@ class AgentFrameworkAdapter(ABC):
 class AdapterRegistry:
     """Registry for managing framework adapters."""
 
-    _adapters: Dict[FrameworkType, type[AgentFrameworkAdapter]] = {}
-    _instances: Dict[str, AgentFrameworkAdapter] = {}
+    _adapters: ClassVar[dict[FrameworkType, type[AgentFrameworkAdapter]]] = {}
+    _instances: ClassVar[dict[str, AgentFrameworkAdapter]] = {}
 
     @classmethod
     def register(
@@ -234,11 +228,11 @@ class AdapterRegistry:
         return cls._instances.get(agent_id)
 
     @classmethod
-    def list_adapters(cls) -> Dict[str, AgentFrameworkAdapter]:
+    def list_adapters(cls) -> dict[str, AgentFrameworkAdapter]:
         """List all registered adapter instances."""
         return cls._instances.copy()
 
     @classmethod
-    def list_supported_frameworks(cls) -> List[str]:
+    def list_supported_frameworks(cls) -> list[str]:
         """List supported frameworks."""
-        return [f.value for f in cls._adapters.keys()]
+        return [f.value for f in cls._adapters]

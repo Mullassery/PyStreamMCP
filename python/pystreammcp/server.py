@@ -4,11 +4,13 @@ import asyncio
 import hashlib
 import hmac
 import os
-from typing import Dict, Any, Optional, List, Tuple
 from datetime import datetime, timezone
+from typing import Any, Optional
+
 from pystreammcp import Agent
-from .webhook_router import EventRouter, MCPEndpoint, Tool
+
 from .webhook_handlers import OrchestrationWebhookHandlers
+from .webhook_router import EventRouter, MCPEndpoint, Tool
 
 # Shared secret for verifying inbound orchestration webhook deliveries
 # (POST /orchestration/webhooks/events). Configure it via this environment
@@ -31,7 +33,7 @@ def compute_webhook_signature(secret: str, payload: bytes) -> str:
 
 def verify_webhook_signature(
     secret: Optional[str], payload: bytes, signature_header: Optional[str]
-) -> Tuple[bool, str]:
+) -> tuple[bool, str]:
     """Verify an inbound webhook request's HMAC-SHA256 signature.
 
     Returns (is_valid, error_message). Fails closed: a missing secret,
@@ -69,14 +71,14 @@ class PyStreamMCPServer:
         """
         self.host = host
         self.port = port
-        self.agents: Dict[str, Agent] = {}
+        self.agents: dict[str, Agent] = {}
 
         # Initialize orchestration system
         self.event_router = EventRouter()
         self.webhook_handlers = OrchestrationWebhookHandlers(self.event_router, self)
-        self.webhook_configs: Dict[str, Dict[str, Any]] = {}  # webhook_id -> config
+        self.webhook_configs: dict[str, dict[str, Any]] = {}  # webhook_id -> config
 
-    def create_agent(self, agent_id: str, config: Dict[str, Any]) -> Dict[str, Any]:
+    def create_agent(self, agent_id: str, config: dict[str, Any]) -> dict[str, Any]:
         """Create an agent."""
         agent = Agent(
             agent_id=agent_id,
@@ -94,7 +96,7 @@ class PyStreamMCPServer:
 
     def query(
         self, agent_id: str, text: str, intent: str = "retrieve"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Execute a query."""
         if agent_id not in self.agents:
             return {"status": "error", "message": f"Agent {agent_id} not found"}
@@ -115,7 +117,7 @@ class PyStreamMCPServer:
             "meets_target": 60 <= result.cost_reduction_percent <= 75,
         }
 
-    def batch_query(self, agent_id: str, queries: List[str]) -> Dict[str, Any]:
+    def batch_query(self, agent_id: str, queries: list[str]) -> dict[str, Any]:
         """Execute multiple queries."""
         if agent_id not in self.agents:
             return {"status": "error", "message": f"Agent {agent_id} not found"}
@@ -143,7 +145,7 @@ class PyStreamMCPServer:
             "total_cost_saved": total_saved,
         }
 
-    def get_metrics(self, agent_id: str) -> Dict[str, Any]:
+    def get_metrics(self, agent_id: str) -> dict[str, Any]:
         """Get agent metrics."""
         if agent_id not in self.agents:
             return {"status": "error", "message": f"Agent {agent_id} not found"}
@@ -157,7 +159,7 @@ class PyStreamMCPServer:
             "metrics": metrics,
         }
 
-    def health_check(self) -> Dict[str, Any]:
+    def health_check(self) -> dict[str, Any]:
         """Health check endpoint."""
         registry = self.event_router.get_status()
         return {
@@ -169,7 +171,7 @@ class PyStreamMCPServer:
             "healthy_mcps": registry.get("registry", {}).get("healthy_mcps", 0),
         }
 
-    def list_agents(self) -> Dict[str, Any]:
+    def list_agents(self) -> dict[str, Any]:
         """List all agents."""
         return {
             "status": "success",
@@ -182,10 +184,10 @@ class PyStreamMCPServer:
         self,
         webhook_id: str,
         url: str,
-        events: List[str],
+        events: list[str],
         secret_key: Optional[str] = None,
-        headers: Optional[Dict[str, str]] = None,
-    ) -> Dict[str, Any]:
+        headers: Optional[dict[str, str]] = None,
+    ) -> dict[str, Any]:
         """Register orchestration webhook"""
         self.webhook_configs[webhook_id] = {
             "webhook_id": webhook_id,
@@ -203,7 +205,7 @@ class PyStreamMCPServer:
             "created_at": self.webhook_configs[webhook_id]["created_at"],
         }
 
-    def unregister_orchestration_webhook(self, webhook_id: str) -> Dict[str, Any]:
+    def unregister_orchestration_webhook(self, webhook_id: str) -> dict[str, Any]:
         """Unregister orchestration webhook"""
         if webhook_id in self.webhook_configs:
             del self.webhook_configs[webhook_id]
@@ -218,7 +220,7 @@ class PyStreamMCPServer:
             "message": "Webhook not found",
         }
 
-    def list_orchestration_webhooks(self) -> Dict[str, Any]:
+    def list_orchestration_webhooks(self) -> dict[str, Any]:
         """List registered orchestration webhooks"""
         return {
             "status": "success",
@@ -226,7 +228,7 @@ class PyStreamMCPServer:
             "count": len(self.webhook_configs),
         }
 
-    def emit_orchestration_event(self, event_data: Dict[str, Any]) -> Dict[str, Any]:
+    def emit_orchestration_event(self, event_data: dict[str, Any]) -> dict[str, Any]:
         """Emit orchestration webhook event"""
         try:
             loop = asyncio.new_event_loop()
@@ -268,8 +270,8 @@ class PyStreamMCPServer:
         project_name: str,
         port: int,
         mcp_version: str = "2.0",
-        tools: Optional[List[Dict[str, str]]] = None,
-    ) -> Dict[str, Any]:
+        tools: Optional[list[dict[str, str]]] = None,
+    ) -> dict[str, Any]:
         """Register MCP endpoint"""
         endpoint = MCPEndpoint(
             project_name=project_name,
@@ -294,7 +296,7 @@ class PyStreamMCPServer:
             "tools_registered": len(tools or []),
         }
 
-    def list_mcp_services(self) -> Dict[str, Any]:
+    def list_mcp_services(self) -> dict[str, Any]:
         """List all MCP services"""
         registry = self.event_router.get_status()
         return {
@@ -302,7 +304,7 @@ class PyStreamMCPServer:
             "registry": registry.get("registry", {}),
         }
 
-    def get_tool_routing(self, tool_name: str) -> Dict[str, Any]:
+    def get_tool_routing(self, tool_name: str) -> dict[str, Any]:
         """Get tool routing information"""
         result = self.event_router.service_registry.find_tool(tool_name)
         if result:
@@ -321,8 +323,8 @@ class PyStreamMCPServer:
         }
 
     def register_fallback_tool(
-        self, primary_tool: str, fallback_tools: List[str]
-    ) -> Dict[str, Any]:
+        self, primary_tool: str, fallback_tools: list[str]
+    ) -> dict[str, Any]:
         """Register fallback tools for primary tool"""
         self.event_router.fallback_manager.register_fallback(
             primary_tool=primary_tool,
@@ -335,7 +337,7 @@ class PyStreamMCPServer:
             "message": f"Fallbacks registered for {primary_tool}",
         }
 
-    def get_orchestration_status(self) -> Dict[str, Any]:
+    def get_orchestration_status(self) -> dict[str, Any]:
         """Get orchestration system status"""
         status = self.event_router.get_status()
         return {
@@ -361,7 +363,7 @@ def create_flask_app(
             requests (fails closed) rather than accepting unsigned events.
     """
     try:
-        from flask import Flask, request, jsonify
+        from flask import Flask, jsonify, request
     except ImportError:
         raise ImportError(
             "Flask is required for REST API. Install with: pip install flask"

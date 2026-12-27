@@ -76,9 +76,9 @@ layer for coordinating multiple MCP endpoints. The published package is **pure P
   (`Agent`, `SourceRegistry`, `Orchestrator`) supports Python 3.9+, but the `mcp` and
   `semantic-kernel` extras require Python 3.10+ (their upstream packages don't publish
   3.9-compatible releases). CI tests 3.10, 3.11, and 3.12 only.
-- **Known dependency CVEs.** `pip-audit` (run 2026-09-20) found 7 known CVEs in
-  transitive dependencies (`werkzeug` via `flask`, `nltk` via `llama-index`). See
-  [`docs/internal/ROADMAP_HONEST.md`](docs/internal/ROADMAP_HONEST.md) §4.
+- **Known dependency CVE.** `pillow`, which `llama-index` installs, has one known
+  vulnerability without a fixed version (CVE-2026-137940, checked 2026-12-27). It only
+  concerns the `llamaindex` extra.
 - **The HTTP servers have no auth layer of their own.** They bind to `127.0.0.1`
   (localhost-only) by default; pass `host="0.0.0.0"` explicitly only inside a network
   boundary you control. The event endpoint requires HMAC-SHA256 signatures. See

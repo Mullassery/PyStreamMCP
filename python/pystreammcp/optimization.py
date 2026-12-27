@@ -1,9 +1,8 @@
 """Optimization types for PyStreamMCP."""
 
-from typing import List, Optional
-from enum import Enum
 from dataclasses import dataclass, field
 from datetime import datetime
+from enum import Enum
 
 
 class StrategyType(str, Enum):
@@ -34,7 +33,7 @@ class OptimizationStrategy:
 
     query_id: str
     strategy_type: StrategyType
-    techniques: List[OptimizationTechnique] = field(default_factory=list)
+    techniques: list[OptimizationTechnique] = field(default_factory=list)
     expected_reduction_percent: float = 0.0
     strategy_id: str = ""
     created_at: datetime = field(default_factory=datetime.now)

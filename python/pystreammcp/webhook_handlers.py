@@ -1,10 +1,10 @@
 """Orchestration event handlers for PyStreamMCP - handles real-time MCP routing and health coordination"""
 
 import logging
-from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone
+from typing import Any, Optional
 
-from .webhook_router import EventRouter, Tool, MCPEndpoint
+from .webhook_router import EventRouter, MCPEndpoint, Tool
 
 logger = logging.getLogger(__name__)
 
@@ -30,10 +30,10 @@ class OrchestrationWebhookHandlers:
             "mcp.health_update": self.handle_health_update,
             "tool.dependency_required": self.handle_tool_dependency,
         }
-        self.active_invocations: Dict[str, Dict[str, Any]] = {}
-        self.cascade_history: List[Dict[str, Any]] = []
+        self.active_invocations: dict[str, dict[str, Any]] = {}
+        self.cascade_history: list[dict[str, Any]] = []
 
-    async def dispatch(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def dispatch(self, event: dict[str, Any]) -> dict[str, Any]:
         """Dispatch orchestration event to appropriate handler"""
         event_type = event.get("event_type")
         handler = self.handlers.get(event_type)
@@ -49,14 +49,14 @@ class OrchestrationWebhookHandlers:
             logger.error(f"Error handling orchestration event {event_type}: {e}")
             return {"status": "error", "event_type": event_type, "error": str(e)}
 
-    async def handle_mcp_available(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def handle_mcp_available(self, event: dict[str, Any]) -> dict[str, Any]:
         """
         Handle MCP availability event
 
         When an MCP endpoint comes online, register it, discover tools,
         update routing tables, and process any queued tools.
         """
-        logger.info(f"Handling MCP availability event")
+        logger.info("Handling MCP availability event")
 
         data = event.get("data", {})
         project_name = data.get("project_name")
@@ -111,14 +111,14 @@ class OrchestrationWebhookHandlers:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    async def handle_mcp_unavailable(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def handle_mcp_unavailable(self, event: dict[str, Any]) -> dict[str, Any]:
         """
         Handle MCP unavailability event
 
         When an MCP endpoint goes offline, mark it unavailable,
         queue affected tools for retry, and activate fallbacks.
         """
-        logger.info(f"Handling MCP unavailability event")
+        logger.info("Handling MCP unavailability event")
 
         data = event.get("data", {})
         project_name = data.get("project_name")
@@ -163,14 +163,14 @@ class OrchestrationWebhookHandlers:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    async def handle_tool_invoked(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def handle_tool_invoked(self, event: dict[str, Any]) -> dict[str, Any]:
         """
         Handle tool invocation event
 
         When a tool is invoked, route it to appropriate MCP,
         track invocation context, and monitor for timeouts.
         """
-        logger.info(f"Handling tool invocation event")
+        logger.info("Handling tool invocation event")
 
         data = event.get("data", {})
         tool_name = data.get("tool_name")
@@ -242,14 +242,14 @@ class OrchestrationWebhookHandlers:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    async def handle_tool_result(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def handle_tool_result(self, event: dict[str, Any]) -> dict[str, Any]:
         """
         Handle tool result event
 
         When a tool completes, cascade result to dependent tools,
         update chain context, and clean up invocation tracking.
         """
-        logger.info(f"Handling tool result event")
+        logger.info("Handling tool result event")
 
         data = event.get("data", {})
         invocation_id = data.get("invocation_id")
@@ -325,14 +325,14 @@ class OrchestrationWebhookHandlers:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    async def handle_health_update(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def handle_health_update(self, event: dict[str, Any]) -> dict[str, Any]:
         """
         Handle health update event
 
         When MCP health metrics are updated, assess system health,
         adjust routing priorities, and trigger alerts if degraded.
         """
-        logger.info(f"Handling health update event")
+        logger.info("Handling health update event")
 
         data = event.get("data", {})
         project_name = data.get("project_name")
@@ -386,14 +386,14 @@ class OrchestrationWebhookHandlers:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    async def handle_tool_dependency(self, event: Dict[str, Any]) -> Dict[str, Any]:
+    async def handle_tool_dependency(self, event: dict[str, Any]) -> dict[str, Any]:
         """
         Handle tool dependency event
 
         When a tool requires another tool's result, establish
         dependency chain and coordinate cross-MCP execution.
         """
-        logger.info(f"Handling tool dependency event")
+        logger.info("Handling tool dependency event")
 
         data = event.get("data", {})
         dependent_tool = data.get("dependent_tool")
@@ -401,7 +401,6 @@ class OrchestrationWebhookHandlers:
         dependency_type = data.get(
             "dependency_type", "result"
         )  # result, state, trigger
-        invocation_id = data.get("invocation_id")
 
         actions = []
 
@@ -458,7 +457,7 @@ class OrchestrationWebhookHandlers:
     # Private action methods
     def _register_mcp_endpoint(
         self, project_name: str, port: int, tool_count: int, mcp_version: str
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Register MCP endpoint action"""
         return {
             "action": "register_mcp_endpoint",
@@ -471,8 +470,8 @@ class OrchestrationWebhookHandlers:
         }
 
     def _update_mcp_health(
-        self, project_name: str, status: str, metrics: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, project_name: str, status: str, metrics: dict[str, Any]
+    ) -> dict[str, Any]:
         """Update MCP health action"""
         return {
             "action": "update_mcp_health",
@@ -484,8 +483,8 @@ class OrchestrationWebhookHandlers:
         }
 
     async def _process_retry_queue_for_mcp(
-        self, project_name: str, tools: List[Dict[str, Any]]
-    ) -> Dict[str, Any]:
+        self, project_name: str, tools: list[dict[str, Any]]
+    ) -> dict[str, Any]:
         """Process retry queue for newly available MCP"""
         result = await self.event_router.fallback_manager.retry_queue_processor()
         return {
@@ -499,7 +498,7 @@ class OrchestrationWebhookHandlers:
 
     def _notify_mcp_available(
         self, project_name: str, tool_count: int
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Notify dependent systems MCP available"""
         return {
             "action": "notify_mcp_available",
@@ -511,7 +510,7 @@ class OrchestrationWebhookHandlers:
 
     def _mark_mcp_unavailable(
         self, project_name: str, reason: str, is_temporary: bool
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Mark MCP unavailable action"""
         return {
             "action": "mark_mcp_unavailable",
@@ -523,8 +522,8 @@ class OrchestrationWebhookHandlers:
         }
 
     def _queue_tools_for_retry(
-        self, tools: List[str], failed_mcp: str
-    ) -> Dict[str, Any]:
+        self, tools: list[str], failed_mcp: str
+    ) -> dict[str, Any]:
         """Queue tools for retry"""
         for tool in tools:
             # Tools are already queued by FallbackManager
@@ -537,7 +536,7 @@ class OrchestrationWebhookHandlers:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    async def _activate_fallbacks(self, tools: List[str]) -> Dict[str, Any]:
+    async def _activate_fallbacks(self, tools: list[str]) -> dict[str, Any]:
         """Activate fallbacks for tools"""
         activated = 0
         for tool in tools:
@@ -557,7 +556,7 @@ class OrchestrationWebhookHandlers:
         affected_count: int,
         reason: str,
         is_temporary: bool,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Alert MCP unavailable"""
         return {
             "action": "alert_mcp_unavailable",
@@ -576,7 +575,7 @@ class OrchestrationWebhookHandlers:
         tool_name: str,
         user_id: Optional[str],
         chain_id: Optional[str],
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Track tool invocation"""
         return {
             "action": "track_invocation",
@@ -590,7 +589,7 @@ class OrchestrationWebhookHandlers:
 
     def _monitor_invocation_timeout(
         self, invocation_id: str, timeout_ms: int
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Monitor invocation timeout"""
         return {
             "action": "monitor_timeout",
@@ -606,7 +605,7 @@ class OrchestrationWebhookHandlers:
         tool_name: str,
         user_id: Optional[str],
         severity: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Audit invocation"""
         return {
             "action": "audit_invocation",
@@ -622,8 +621,8 @@ class OrchestrationWebhookHandlers:
         self,
         invocation_id: str,
         tool_name: str,
-        result: Dict[str, Any],
-    ) -> Dict[str, Any]:
+        result: dict[str, Any],
+    ) -> dict[str, Any]:
         """Process tool result"""
         return {
             "action": "process_result",
@@ -640,7 +639,7 @@ class OrchestrationWebhookHandlers:
         position: int,
         total_length: int,
         result_status: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Update chain metrics"""
         return {
             "action": "update_chain_metrics",
@@ -653,8 +652,8 @@ class OrchestrationWebhookHandlers:
         }
 
     def _update_registry_health(
-        self, project_name: str, metrics: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, project_name: str, metrics: dict[str, Any]
+    ) -> dict[str, Any]:
         """Update registry health"""
         return {
             "action": "update_registry_health",
@@ -666,7 +665,7 @@ class OrchestrationWebhookHandlers:
 
     def _handle_health_status_transition(
         self, project_name: str, previous_status: str, current_status: str
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Handle health status transition"""
         return {
             "action": "health_status_transition",
@@ -678,8 +677,8 @@ class OrchestrationWebhookHandlers:
         }
 
     def _handle_mcp_degradation(
-        self, project_name: str, metrics: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, project_name: str, metrics: dict[str, Any]
+    ) -> dict[str, Any]:
         """Handle MCP degradation"""
         return {
             "action": "handle_degradation",
@@ -689,7 +688,7 @@ class OrchestrationWebhookHandlers:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    def _has_critical_metrics(self, metrics: Dict[str, Any]) -> bool:
+    def _has_critical_metrics(self, metrics: dict[str, Any]) -> bool:
         """Check if metrics indicate critical state"""
         if metrics.get("error_rate", 0) > 0.5:
             return True
@@ -699,7 +698,7 @@ class OrchestrationWebhookHandlers:
             return True
         return False
 
-    def _extract_critical_metrics(self, metrics: Dict[str, Any]) -> Dict[str, Any]:
+    def _extract_critical_metrics(self, metrics: dict[str, Any]) -> dict[str, Any]:
         """Extract critical metrics from health metrics"""
         critical = {}
         if metrics.get("error_rate", 0) > 0.1:
@@ -711,8 +710,8 @@ class OrchestrationWebhookHandlers:
         return critical
 
     def _alert_critical_health(
-        self, project_name: str, critical_metrics: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, project_name: str, critical_metrics: dict[str, Any]
+    ) -> dict[str, Any]:
         """Alert critical health"""
         return {
             "action": "alert_critical_health",
@@ -728,7 +727,7 @@ class OrchestrationWebhookHandlers:
         dependent_tool: str,
         required_tool: str,
         dependency_type: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Establish tool dependency"""
         return {
             "action": "establish_dependency",
@@ -741,7 +740,7 @@ class OrchestrationWebhookHandlers:
 
     def _determine_execution_order(
         self, dependent_tool: str, required_tool: str
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Determine execution order"""
         return {
             "action": "determine_execution_order",
@@ -750,7 +749,7 @@ class OrchestrationWebhookHandlers:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    def _check_tools_available(self, tools: List[str]) -> Dict[str, Any]:
+    def _check_tools_available(self, tools: list[str]) -> dict[str, Any]:
         """Check if tools are available"""
         available_count = 0
         for tool in tools:
@@ -770,7 +769,7 @@ class OrchestrationWebhookHandlers:
         required_project: str,
         dependent_tool: str,
         required_tool: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Plan cross-MCP execution"""
         return {
             "action": "plan_cross_mcp_execution",

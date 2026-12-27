@@ -2,10 +2,14 @@
 
 import pytest
 from pystreammcp.ml.tagging import (
-    PromptClassifier, PromptIntent, PromptComplexity,
+    PromptClassifier,
+    PromptComplexity,
+    PromptIntent,
 )
 from pystreammcp.optimization.advanced import (
-    StreamingContextWindow, MultiAgentContextSharing, CostOptimizationEngine,
+    CostOptimizationEngine,
+    MultiAgentContextSharing,
+    StreamingContextWindow,
 )
 
 

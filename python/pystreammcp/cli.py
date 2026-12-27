@@ -2,6 +2,7 @@
 
 import json
 import sys
+
 import click
 
 from pystreammcp import Agent, __version__
@@ -12,7 +13,6 @@ from pystreammcp.cli_dashboard import PyStreamMCPDashboard
 @click.version_option(version=__version__)
 def cli():
     """PyStreamMCP - Intelligence Layer for AI Agents."""
-    pass
 
 
 @cli.command()
@@ -65,7 +65,7 @@ def query(
             click.echo(f"Reduction: {result.cost_reduction_percent:.1f}%")
             click.echo(f"Time: {result.execution_time_ms:.1f}ms")
     except Exception as e:
-        click.echo(f"Error: {str(e)}", err=True)
+        click.echo(f"Error: {e!s}", err=True)
         raise SystemExit(1)
 
 

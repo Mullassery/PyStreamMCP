@@ -1,7 +1,7 @@
 """Machine learning for learned relevance models in PyStreamMCP."""
 
-from typing import Dict, List, Optional, Literal
 from dataclasses import dataclass
+from typing import Literal, Optional
 
 FeedbackType = Literal["useful", "irrelevant", "partial", "unknown"]
 
@@ -22,9 +22,9 @@ class LearnedRelevanceModel:
     def __init__(self, model_id: str):
         """Initialize model."""
         self.model_id = model_id
-        self.training_samples: List[TrainingSample] = []
+        self.training_samples: list[TrainingSample] = []
         self.accuracy: float = 0.0
-        self.weights: Dict[str, float] = {}
+        self.weights: dict[str, float] = {}
         self.is_trained: bool = False
 
     def add_sample(self, sample: TrainingSample) -> None:
@@ -37,7 +37,7 @@ class LearnedRelevanceModel:
             raise ValueError("No training samples available")
 
         # Build source-based weights
-        source_scores: Dict[str, List[float]] = {}
+        source_scores: dict[str, list[float]] = {}
         for sample in self.training_samples:
             if sample.source not in source_scores:
                 source_scores[sample.source] = []
@@ -52,19 +52,13 @@ class LearnedRelevanceModel:
         correct_predictions = 0
         for sample in self.training_samples:
             if sample.user_feedback:
-                if sample.user_feedback == "useful" and sample.relevance_score > 0.7:
-                    correct_predictions += 1
-                elif (
+                if sample.user_feedback == "useful" and sample.relevance_score > 0.7 or (
                     sample.user_feedback == "irrelevant"
                     and sample.relevance_score <= 0.3
-                ):
-                    correct_predictions += 1
-                elif (
+                ) or (
                     sample.user_feedback == "partial"
                     and 0.4 <= sample.relevance_score <= 0.7
-                ):
-                    correct_predictions += 1
-                elif sample.user_feedback == "unknown":
+                ) or sample.user_feedback == "unknown":
                     correct_predictions += 1
             else:
                 correct_predictions += 1

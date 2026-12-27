@@ -5,16 +5,16 @@ tool, agent, or retriever. Constructing it raises unless explicitly opted in.
 It is not an integration.
 """
 
-from typing import Dict, Any, Optional
 import asyncio
+from typing import Any, Optional
+
 from pystreammcp import (
-    Agent,
-    AgentFrameworkAdapter,
     AdapterConfig,
     AdapterRegistry,
+    Agent,
+    AgentFrameworkAdapter,
     FrameworkType,
 )
-
 from pystreammcp.adapters import QueryResult as AdapterQueryResult
 from pystreammcp.experimental import require_experimental_opt_in
 
@@ -56,11 +56,11 @@ class PydanticAIAdapter(AgentFrameworkAdapter):
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.query, text, intent)
 
-    def discover(self, context: str, **kwargs) -> Dict[str, Any]:
+    def discover(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover context sources."""
         return {"sources": [{"name": "source", "relevance": 0.95}], "total_sources": 1}
 
-    async def discover_async(self, context: str, **kwargs) -> Dict[str, Any]:
+    async def discover_async(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover asynchronously."""
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.discover, context)
@@ -110,7 +110,7 @@ class PyStreamMCPRetriever:
         )
         self.adapter = PydanticAIAdapter(config, experimental=experimental)
 
-    async def retrieve(self, query: str) -> Dict[str, Any]:
+    async def retrieve(self, query: str) -> dict[str, Any]:
         """Retrieve optimized context."""
         result = await self.adapter.query_async(query)
         return {

@@ -4,10 +4,10 @@ Streaming context windows (<50ms latency) and shared context
 across multiple agents.
 """
 
-from typing import Dict, List, Any, Optional, Callable
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
-from collections import defaultdict
+from typing import Any, Callable, Optional
 
 
 @dataclass
@@ -17,7 +17,7 @@ class StreamingContext:
     context_id: str
     agent_id: str
     query_text: str
-    chunks: List[Dict[str, Any]] = field(default_factory=list)
+    chunks: list[dict[str, Any]] = field(default_factory=list)
     start_time: str = field(default_factory=lambda: datetime.now().isoformat())
     total_tokens: int = 0
     streamed_tokens: int = 0
@@ -30,8 +30,8 @@ class SharedContext:
 
     context_id: str
     source_agent_id: str
-    shared_with: List[str] = field(default_factory=list)
-    data: Dict[str, Any] = field(default_factory=dict)
+    shared_with: list[str] = field(default_factory=list)
+    data: dict[str, Any] = field(default_factory=dict)
     created_at: str = field(default_factory=lambda: datetime.now().isoformat())
     ttl_seconds: int = 300  # 5 minute TTL
     reuse_count: int = 0
@@ -54,8 +54,8 @@ class StreamingContextWindow:
         """
         self.chunk_size = chunk_size
         self.chunk_delay_ms = chunk_delay_ms
-        self.active_streams: Dict[str, StreamingContext] = {}
-        self.chunk_callbacks: Dict[str, Callable] = {}
+        self.active_streams: dict[str, StreamingContext] = {}
+        self.chunk_callbacks: dict[str, Callable] = {}
 
     def create_stream(self, context_id: str, agent_id: str, query_text: str) -> str:
         """Create a streaming context.
@@ -77,7 +77,7 @@ class StreamingContextWindow:
         self.active_streams[context_id] = stream
         return context_id
 
-    def stream_chunk(self, context_id: str, chunk_data: Dict[str, Any]) -> None:
+    def stream_chunk(self, context_id: str, chunk_data: dict[str, Any]) -> None:
         """Stream a chunk of data.
 
         Args:
@@ -99,7 +99,7 @@ class StreamingContextWindow:
         if context_id in self.chunk_callbacks:
             self.chunk_callbacks[context_id](chunk_data)
 
-    def get_stream_stats(self, context_id: str) -> Dict[str, Any]:
+    def get_stream_stats(self, context_id: str) -> dict[str, Any]:
         """Get streaming statistics.
 
         Args:
@@ -121,7 +121,7 @@ class StreamingContextWindow:
             "chunks_received": len(stream.chunks),
         }
 
-    def close_stream(self, context_id: str) -> Dict[str, Any]:
+    def close_stream(self, context_id: str) -> dict[str, Any]:
         """Close a streaming context.
 
         Args:
@@ -155,14 +155,14 @@ class MultiAgentContextSharing:
 
     def __init__(self):
         """Initialize multi-agent context manager."""
-        self.shared_contexts: Dict[str, SharedContext] = {}
-        self.agent_contexts: Dict[str, List[str]] = defaultdict(list)
+        self.shared_contexts: dict[str, SharedContext] = {}
+        self.agent_contexts: dict[str, list[str]] = defaultdict(list)
 
     def create_shared_context(
         self,
         context_id: str,
         source_agent_id: str,
-        data: Dict[str, Any],
+        data: dict[str, Any],
         ttl_seconds: int = 300,
     ) -> str:
         """Create a shareable context.
@@ -190,7 +190,7 @@ class MultiAgentContextSharing:
 
     def request_context(
         self, source_context_id: str, requesting_agent_id: str
-    ) -> Optional[Dict[str, Any]]:
+    ) -> Optional[dict[str, Any]]:
         """Request a shared context.
 
         Args:
@@ -222,7 +222,7 @@ class MultiAgentContextSharing:
 
         return context.data
 
-    def get_context_reuse_stats(self) -> Dict[str, Any]:
+    def get_context_reuse_stats(self) -> dict[str, Any]:
         """Get context reuse statistics.
 
         Returns:
@@ -276,13 +276,13 @@ class CostOptimizationEngine:
         """Initialize optimization engine."""
         self.streaming = StreamingContextWindow()
         self.sharing = MultiAgentContextSharing()
-        self.optimization_history: List[Dict[str, Any]] = []
+        self.optimization_history: list[dict[str, Any]] = []
 
     def optimize_multi_agent_query(
         self,
-        agents: List[str],
+        agents: list[str],
         query_text: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Optimize query execution for multiple agents.
 
         Args:

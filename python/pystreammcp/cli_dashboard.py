@@ -4,11 +4,11 @@ PyStreamMCP CLI Dashboard - Real-time orchestration monitoring
 Shows: connected MCP tools, execution status, performance metrics
 """
 
-import sys
 import platform
-from datetime import datetime
-from typing import Optional, Dict, Any
+import sys
 from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Optional
 
 
 @dataclass
@@ -17,7 +17,7 @@ class DashboardMetrics:
 
     timestamp: str
     title: str
-    metrics: Dict[str, Any]
+    metrics: dict[str, Any]
     alerts: list
     recommendations: list
 
@@ -36,7 +36,7 @@ def get_dashboard_impl(product_name: str):
 
     elif platform_name == "Linux":
         try:
-            from textual.app import App
+            from textual.app import App  # noqa: F401
 
             return TextualDashboard(product_name)
         except ImportError:
@@ -49,7 +49,7 @@ def get_dashboard_impl(product_name: str):
 
     else:  # Windows or other
         try:
-            from rich.console import Console
+            from rich.console import Console  # noqa: F401
 
             return RichDashboard(product_name)
         except ImportError:
@@ -173,7 +173,7 @@ class TextualDashboard:
         self.product_name = product_name
         self.has_textual = False
         try:
-            from textual.app import App
+            from textual.app import App  # noqa: F401
 
             self.has_textual = True
         except ImportError:

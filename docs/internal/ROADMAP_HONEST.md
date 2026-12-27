@@ -229,6 +229,10 @@ ROADMAP_HONEST.md` would have been a silent no-op.
 
 ## 3. Rust workspace: confirmed broken, not attempted
 
+> **Resolved, 2026-12-27.** The workspace builds on stable Rust and its 167 tests
+> pass. `rust-toolchain.toml` no longer pins 1.81 and the CI job blocks merging.
+> The rest of this section is kept as history.
+
 `cargo build --workspace` (`rustup run stable`, since the pinned
 `rust-toolchain.toml` channel 1.81 can't resolve current registry
 dependencies at all — `idna_adapter v1.2.2` requires the `edition2024`
@@ -270,6 +274,12 @@ example of the "no fake stubs" anti-pattern for whoever fixes the Rust
 core next.
 
 ## 4. Technical debt (concrete, file:line, not fixed this pass)
+
+> **Update, 2026-12-27.** The `ruff` findings are fixed, the rules are in
+> `pyproject.toml` and the CI job blocks merging. `BLE001` and `FA100` are switched
+> off there on purpose. `werkzeug` has a floor of 3.1.9. The one advisory left is
+> CVE-2026-137940 in `pillow`, which has no fixed version. The entries below are
+> kept as history.
 
 - **910 ruff findings** across `python/` + `tests/` (was 951; the
   41-finding drop is the `datetime.utcnow()` fixes below — see

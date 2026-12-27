@@ -8,7 +8,7 @@ OpenTelemetry integration for monitoring and observability:
 """
 
 __all__ = [
+    "DashboardBuilder",
     "MetricsCollector",
     "TracingExporter",
-    "DashboardBuilder",
 ]

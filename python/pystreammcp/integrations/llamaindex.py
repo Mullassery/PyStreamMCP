@@ -8,18 +8,16 @@ Provides both:
 2. Legacy StreamMCPRetriever (backward compatible)
 """
 
-from typing import Any, List, Optional, Dict, TYPE_CHECKING
 import asyncio
+from typing import TYPE_CHECKING, Any, Optional
+
 from pystreammcp import (
-    Agent,
-    Query,
-    QueryIntent,
-    AgentFrameworkAdapter,
     AdapterConfig,
     AdapterRegistry,
+    Agent,
+    AgentFrameworkAdapter,
     FrameworkType,
 )
-
 from pystreammcp.adapters import QueryResult as AdapterQueryResult
 
 if TYPE_CHECKING:
@@ -86,7 +84,7 @@ class LlamaIndexAdapter(AgentFrameworkAdapter):
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.query, text, intent)
 
-    def discover(self, context: str, **kwargs) -> Dict[str, Any]:
+    def discover(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover relevant data sources for RAG context.
 
         Args:
@@ -113,7 +111,7 @@ class LlamaIndexAdapter(AgentFrameworkAdapter):
             "search_context": context,
         }
 
-    async def discover_async(self, context: str, **kwargs) -> Dict[str, Any]:
+    async def discover_async(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover sources asynchronously."""
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.discover, context)
@@ -234,7 +232,7 @@ class StreamMCPRetriever:
         self.max_tokens = max_tokens
         self.optimization_strategy = optimization_strategy
 
-    def retrieve(self, query_str: str) -> List[Any]:
+    def retrieve(self, query_str: str) -> list[Any]:
         """Retrieve documents for a query using PyStreamMCP.
 
         Args:
@@ -257,7 +255,7 @@ class StreamMCPRetriever:
             except ImportError:
 
                 class TextNode:
-                    def __init__(self, text: str, metadata: Dict[str, Any]):
+                    def __init__(self, text: str, metadata: dict[str, Any]):
                         self.text = text
                         self.metadata = metadata
 
@@ -304,7 +302,7 @@ class StreamMCPQueryEngine:
         """
         self.retriever = retriever
 
-    def query(self, query_str: str) -> Dict[str, Any]:
+    def query(self, query_str: str) -> dict[str, Any]:
         """Execute a query: retrieve nodes, then synthesize a response.
 
         Args:

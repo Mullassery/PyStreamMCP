@@ -12,10 +12,9 @@
    crash when whatever it's orchestrating fails).
 """
 
-from typing import Any, Dict
+from typing import Any
 
 import pytest
-
 from pystreammcp.mcp_server import PyStreamMCPServer
 
 
@@ -216,7 +215,7 @@ class TestCrawlTool:
         import sys
         import types
 
-        captured: Dict[str, Any] = {}
+        captured: dict[str, Any] = {}
 
         class _Page:
             def __init__(self, url, status_code, title, links):

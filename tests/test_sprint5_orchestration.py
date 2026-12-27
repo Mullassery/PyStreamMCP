@@ -6,22 +6,28 @@ model local payloads rather than acting as vendor clients.
 """
 
 import pytest
+from pystreammcp.discovery import SourceRegistry
 from pystreammcp.experimental import (
     EXPERIMENTAL_ENV_VAR,
     ExperimentalIntegrationError,
 )
-from pystreammcp.orchestration.temporal import (
-    TemporalQueryActivity, TemporalDiscoveryActivity,
-    TemporalWorkflow, TemporalClient,
-)
 from pystreammcp.orchestration.airflow import (
-    PyStreamMCPQueryOperator, PyStreamMCPDiscoveryOperator,
-    PyStreamMCPOptimizeOperator, PyStreamMCPDAGFactory,
+    PyStreamMCPDAGFactory,
+    PyStreamMCPDiscoveryOperator,
+    PyStreamMCPOptimizeOperator,
+    PyStreamMCPQueryOperator,
 )
 from pystreammcp.orchestration.nocode_rpa import (
-    N8nWebhookTrigger, PowerAutomateConnector, RoboticProcessAdapter,
+    N8nWebhookTrigger,
+    PowerAutomateConnector,
+    RoboticProcessAdapter,
 )
-from pystreammcp.discovery import SourceRegistry
+from pystreammcp.orchestration.temporal import (
+    TemporalClient,
+    TemporalDiscoveryActivity,
+    TemporalQueryActivity,
+    TemporalWorkflow,
+)
 
 
 @pytest.fixture(autouse=True)

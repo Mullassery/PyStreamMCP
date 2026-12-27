@@ -9,10 +9,10 @@ import tempfile
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any, Dict, List, Optional
-from urllib.parse import urlparse
 from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Optional
+from urllib.parse import urlparse
 
 from .webhook_router import EventRouter
 
@@ -26,13 +26,13 @@ except ImportError:  # pragma: no cover - exercised only without the `mcp` extra
 try:
     import tomllib as _toml_reader  # Python 3.11+ stdlib
 
-    def _read_toml(path: Path) -> Dict[str, Any]:
+    def _read_toml(path: Path) -> dict[str, Any]:
         with open(path, "rb") as f:
             return _toml_reader.load(f)
 except ImportError:
     import toml as _toml_reader  # third-party backport for Python 3.9/3.10
 
-    def _read_toml(path: Path) -> Dict[str, Any]:
+    def _read_toml(path: Path) -> dict[str, Any]:
         return _toml_reader.load(str(path))
 
 
@@ -47,7 +47,7 @@ class DiscoveredProject:
     project_name: str
     endpoint: str
     status: str  # "healthy" | "unavailable"
-    tools: List[Dict[str, Any]] = field(default_factory=list)
+    tools: list[dict[str, Any]] = field(default_factory=list)
     error: Optional[str] = None
     checked_at: float = field(default_factory=time.time)
 
@@ -90,7 +90,7 @@ except ImportError:
             self._ready = False
 
         @abstractmethod
-        def get_mcp_tools(self) -> Dict[str, Any]:
+        def get_mcp_tools(self) -> dict[str, Any]:
             pass
 
         @abstractmethod
@@ -122,10 +122,10 @@ except ImportError:
 
         def _generate_dab_config(
             self,
-            tools: Dict[str, Any],
+            tools: dict[str, Any],
             allowed_origins: Optional[list] = None,
             allowed_roles: Optional[list] = None,
-        ) -> Dict:
+        ) -> dict:
             # Bind to the configured host (loopback by default), with no
             # cross-origin access and read-only permissions unless the caller
             # explicitly opted into remote exposure. This launches a local
@@ -155,14 +155,14 @@ except ImportError:
                         "source": k,
                         "permissions": [{"actions": actions, "roles": roles}],
                     }
-                    for k in tools.keys()
+                    for k in tools
                 },
                 "rest": {"enabled": True, "path": "/api"},
                 "graphql": {"enabled": True, "path": "/graphql"},
                 "mcp": {"enabled": True, "path": "/mcp"},
             }
 
-        def _write_temp_config(self, config: Dict) -> str:
+        def _write_temp_config(self, config: dict) -> str:
             with tempfile.NamedTemporaryFile(
                 mode="w", suffix=".json", delete=False
             ) as f:
@@ -192,7 +192,7 @@ class Orchestrator:
                 inject a mock transport instead of hitting real sockets.
         """
         self.mcp_connector: Optional[Any] = None
-        self.registered_projects: Dict[str, DiscoveredProject] = {}
+        self.registered_projects: dict[str, DiscoveredProject] = {}
         self.config_path = Path(config_path) if config_path else DEFAULT_CONFIG_PATH
         self._transport = transport
 
@@ -203,15 +203,15 @@ class Orchestrator:
         # ToolChainOrchestrator / FallbackManager infrastructure the HTTP
         # webhook server (server.py) uses, not a second, disconnected copy.
         self.event_router = EventRouter()
-        self.webhook_configs: Dict[str, Dict[str, Any]] = {}
+        self.webhook_configs: dict[str, dict[str, Any]] = {}
 
         # Real (if minimal) in-memory cache backing `cache_management`.
-        self._cache: Dict[str, Any] = {}
+        self._cache: dict[str, Any] = {}
         self._cache_enabled: bool = True
         self._cache_hits = 0
         self._cache_misses = 0
 
-    def _load_federation_endpoints(self) -> List[str]:
+    def _load_federation_endpoints(self) -> list[str]:
         """Read [federation].endpoints from the config file.
 
         Returns [] (not fabricated entries) when the config is missing or
@@ -307,7 +307,7 @@ class Orchestrator:
         return max(1, len(text) // 4)
 
     def plan_query_execution(
-        self, query: str, projects_involved: Optional[List[str]] = None
+        self, query: str, projects_involved: Optional[list[str]] = None
     ) -> dict:
         """Build an execution plan against actually discovered projects.
 
@@ -375,7 +375,7 @@ class Orchestrator:
         }
 
     def execute_federated_query(
-        self, query: str, projects: List[str], timeout_seconds: int = 30
+        self, query: str, projects: list[str], timeout_seconds: int = 30
     ) -> dict:
         """Report which of the requested projects are actually reachable.
 
@@ -605,7 +605,7 @@ class Orchestrator:
         }
 
     def estimate_query_cost_multi_project(
-        self, query: str, projects: Optional[List[str]] = None, cost_model: str = "tokens"
+        self, query: str, projects: Optional[list[str]] = None, cost_model: str = "tokens"
     ) -> dict:
         """Estimate token cost from the actual query text.
 
@@ -657,7 +657,7 @@ class Orchestrator:
         self,
         webhook_id: str,
         url: str,
-        events: List[str],
+        events: list[str],
         secret_key: Optional[str] = None,
     ) -> dict:
         """Register a webhook subscription in real, queryable state."""
@@ -704,7 +704,7 @@ class Orchestrator:
     async def route_tool_invocation(
         self,
         tool_name: str,
-        params: Optional[Dict[str, Any]] = None,
+        params: Optional[dict[str, Any]] = None,
         chain_id: Optional[str] = None,
         use_fallback: bool = True,
         timeout_ms: Optional[int] = None,
@@ -775,7 +775,7 @@ class Orchestrator:
     async def orchestrate_cross_mcp_workflow(
         self,
         workflow_id: str,
-        tool_sequence: List[str],
+        tool_sequence: list[str],
         cascade_on_success: bool = True,
         error_handling: str = "fail_fast",
     ) -> dict:
@@ -814,7 +814,6 @@ class Orchestrator:
         }
 
     def start_mcp_connector(self, port: int = 8772) -> str:
-        from pystreammcp._mcp_tools import PyStreamMCPHandler, PyStreamMCPTools
 
         self.mcp_connector = _MCPOrchestratorConnector(orchestrator=self, port=port)
         return self.mcp_connector.start_mcp_connector()
@@ -829,7 +828,7 @@ class _MCPOrchestratorConnector(BaseMCPConnector):
         super().__init__("PyStreamMCP", port=port)
         self.orchestrator = orchestrator
 
-    def get_mcp_tools(self) -> Dict[str, Any]:
+    def get_mcp_tools(self) -> dict[str, Any]:
         from pystreammcp._mcp_tools import PyStreamMCPTools
 
         return PyStreamMCPTools.get_tools()

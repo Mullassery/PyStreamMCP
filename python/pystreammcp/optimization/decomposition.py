@@ -4,7 +4,6 @@ Breaks down complex queries into simpler sub-queries
 for better optimization and parallel execution.
 """
 
-from typing import Dict, List, Any, Optional, Tuple
 from dataclasses import dataclass
 from enum import Enum
 
@@ -25,7 +24,7 @@ class SubQuery:
 
     id: str
     query_text: str
-    depends_on: List[str]  # Sub-query IDs this depends on
+    depends_on: list[str]  # Sub-query IDs this depends on
     estimated_tokens: int
     parallelizable: bool
     priority: int = 0  # Execution priority
@@ -37,8 +36,8 @@ class DecompositionPlan:
 
     original_query: str
     query_type: QueryType
-    sub_queries: List[SubQuery]
-    execution_graph: Dict[str, List[str]]  # ID -> dependencies
+    sub_queries: list[SubQuery]
+    execution_graph: dict[str, list[str]]  # ID -> dependencies
     estimated_total_tokens: int
     estimated_reduction: float  # Percentage
 
@@ -52,7 +51,7 @@ class QueryDecomposer:
 
     def __init__(self):
         """Initialize query decomposer."""
-        self.cache: Dict[str, DecompositionPlan] = {}
+        self.cache: dict[str, DecompositionPlan] = {}
 
     def analyze_query(self, query_text: str) -> QueryType:
         """Analyze query to determine type.
@@ -232,7 +231,7 @@ class QueryDecomposer:
             estimated_reduction=75.0,
         )
 
-    def get_execution_order(self, plan: DecompositionPlan) -> List[str]:
+    def get_execution_order(self, plan: DecompositionPlan) -> list[str]:
         """Get optimal execution order for sub-queries.
 
         Args:

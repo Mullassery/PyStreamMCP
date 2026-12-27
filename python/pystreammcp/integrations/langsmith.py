@@ -4,10 +4,10 @@ Enables tracing, cost analytics, and performance monitoring
 through LangSmith's platform.
 """
 
-from typing import Dict, Any, Optional, List
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
+from typing import Any, Optional
 
 
 class SpanType(str, Enum):
@@ -29,9 +29,9 @@ class LangSmithSpan:
     start_time: str
     end_time: Optional[str] = None
     duration_ms: Optional[float] = None
-    input_data: Dict[str, Any] = field(default_factory=dict)
-    output_data: Dict[str, Any] = field(default_factory=dict)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    input_data: dict[str, Any] = field(default_factory=dict)
+    output_data: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
     error: Optional[str] = None
     status: str = "running"  # running, success, error
     parent_span_id: Optional[str] = None
@@ -48,8 +48,8 @@ class CostAnalytics:
     total_operations: int = 0
     avg_duration_ms: float = 0.0
     error_rate: float = 0.0
-    by_intent: Dict[str, Dict[str, float]] = field(default_factory=dict)
-    by_model: Dict[str, Dict[str, float]] = field(default_factory=dict)
+    by_intent: dict[str, dict[str, float]] = field(default_factory=dict)
+    by_model: dict[str, dict[str, float]] = field(default_factory=dict)
 
 
 class LangSmithTracer:
@@ -70,12 +70,12 @@ class LangSmithTracer:
         """
         self.api_key = api_key
         self.project_name = project_name
-        self.spans: List[LangSmithSpan] = []
-        self.active_spans: Dict[str, LangSmithSpan] = {}
+        self.spans: list[LangSmithSpan] = []
+        self.active_spans: dict[str, LangSmithSpan] = {}
         self.root_trace_id: Optional[str] = None
 
     def start_trace(
-        self, trace_name: str, metadata: Optional[Dict[str, Any]] = None
+        self, trace_name: str, metadata: Optional[dict[str, Any]] = None
     ) -> str:
         """Start a new trace.
 
@@ -93,7 +93,7 @@ class LangSmithTracer:
         self,
         name: str,
         span_type: SpanType,
-        input_data: Dict[str, Any],
+        input_data: dict[str, Any],
         parent_span_id: Optional[str] = None,
     ) -> str:
         """Start a span.
@@ -121,7 +121,7 @@ class LangSmithTracer:
     def end_span(
         self,
         span_id: str,
-        output_data: Dict[str, Any],
+        output_data: dict[str, Any],
         status: str = "success",
         error: Optional[str] = None,
     ) -> None:
@@ -155,7 +155,7 @@ class LangSmithTracer:
     def trace_query(
         self,
         query_text: str,
-        result: Dict[str, Any],
+        result: dict[str, Any],
         agent_id: str,
     ) -> str:
         """Trace a query operation.
@@ -225,7 +225,7 @@ class LangSmithTracer:
 
         return analytics
 
-    def export_to_langsmith(self) -> Dict[str, Any]:
+    def export_to_langsmith(self) -> dict[str, Any]:
         """Export traces to LangSmith format.
 
         Returns:
@@ -251,7 +251,7 @@ class LangSmithTracer:
             "analytics": self.get_cost_analytics().__dict__,
         }
 
-    def get_dashboard_data(self) -> Dict[str, Any]:
+    def get_dashboard_data(self) -> dict[str, Any]:
         """Get data for LangSmith dashboard.
 
         Returns:

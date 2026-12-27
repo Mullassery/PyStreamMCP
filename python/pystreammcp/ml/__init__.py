@@ -9,21 +9,21 @@ Advanced optimization using learned models:
 """
 
 from .tagging import (
-    PromptClassifier,
-    PromptIntent,
-    PromptComplexity,
     PromptAnalysis,
+    PromptClassifier,
+    PromptComplexity,
+    PromptIntent,
     PromptTag,
 )
 
 __all__ = [
-    "PromptClassifier",
-    "PromptIntent",
-    "PromptComplexity",
-    "PromptAnalysis",
-    "PromptTag",
-    "RelevanceModel",
     "IntentDetector",
-    "QueryClassifier",
     "ModelTrainer",
+    "PromptAnalysis",
+    "PromptClassifier",
+    "PromptComplexity",
+    "PromptIntent",
+    "PromptTag",
+    "QueryClassifier",
+    "RelevanceModel",
 ]

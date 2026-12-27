@@ -8,14 +8,11 @@ pystreammcp.toml's [federation] section or reachable over the network.
 """
 
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "python"))
 
 import httpx
-import pytest
-
 from pystreammcp._mcp_connector import Orchestrator
 
 

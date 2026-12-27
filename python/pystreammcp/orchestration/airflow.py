@@ -5,8 +5,8 @@ subclasses; the DAG factory returns plain dicts. Constructing anything here
 raises unless explicitly opted in. It is not an integration.
 """
 
-from typing import Dict, Any, Optional
 from dataclasses import dataclass
+from typing import Any, Optional
 
 from pystreammcp import Agent
 from pystreammcp.discovery import SourceRegistry
@@ -73,7 +73,7 @@ class PyStreamMCPQueryOperator:
         self.experimental = experimental
         self.kwargs = kwargs
 
-    def execute(self, context: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, context: dict[str, Any]) -> dict[str, Any]:
         """Execute the operator (called by Airflow scheduler).
 
         Args:
@@ -143,7 +143,7 @@ class PyStreamMCPDiscoveryOperator:
         self.experimental = experimental
         self.kwargs = kwargs
 
-    def execute(self, context: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, context: dict[str, Any]) -> dict[str, Any]:
         """Execute discovery using the real SourceRegistry.
 
         Uses the same relevance ranking as the REST/MCP/LangChain
@@ -194,7 +194,7 @@ class PyStreamMCPOptimizeOperator:
         self.experimental = experimental
         self.kwargs = kwargs
 
-    def execute(self, context: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, context: dict[str, Any]) -> dict[str, Any]:
         """Execute optimization."""
         agent = Agent(
             agent_id=self.agent_id,
@@ -241,7 +241,7 @@ class PyStreamMCPDAGFactory:
         queries: list,
         schedule_interval: str = "@daily",
         max_active_runs: int = 1,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Create a DAG for executing multiple queries.
 
         Args:
@@ -291,7 +291,7 @@ class PyStreamMCPDAGFactory:
         agent_id: str,
         contexts: list,
         schedule_interval: str = "@weekly",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Create a DAG for periodic source discovery."""
         tasks = []
         for i, context in enumerate(contexts):
@@ -316,7 +316,7 @@ class PyStreamMCPDAGFactory:
         dag_id: str,
         agent_id: str,
         schedule_interval: str = "@daily",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Create a complete discovery → optimize → execute pipeline.
 
         Workflow:

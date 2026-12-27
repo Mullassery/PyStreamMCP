@@ -7,14 +7,17 @@ Tests for:
 - Legacy interface compatibility
 """
 
-import pytest
 import asyncio
-from pystreammcp.adapters import AdapterConfig, FrameworkType, AdapterRegistry
+
+import pytest
+from pystreammcp.adapters import AdapterConfig, AdapterRegistry, FrameworkType
 from pystreammcp.integrations.llamaindex import (
-    LlamaIndexAdapter, StreamMCPRetriever,
+    LlamaIndexAdapter,
+    StreamMCPRetriever,
 )
 from pystreammcp.integrations.semantic_kernel import (
-    SemanticKernelAdapter, PyStreamMCPPlugin,
+    PyStreamMCPPlugin,
+    SemanticKernelAdapter,
 )
 
 

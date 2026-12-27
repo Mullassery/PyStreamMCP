@@ -8,18 +8,16 @@ Provides both:
 2. Legacy PyStreamMCPPlugin (backward compatible)
 """
 
-from typing import Optional, Dict, Any, TYPE_CHECKING
 import asyncio
+from typing import TYPE_CHECKING, Any, Optional
+
 from pystreammcp import (
-    Agent,
-    Query,
-    QueryIntent,
-    AgentFrameworkAdapter,
     AdapterConfig,
     AdapterRegistry,
+    Agent,
+    AgentFrameworkAdapter,
     FrameworkType,
 )
-
 from pystreammcp.adapters import QueryResult as AdapterQueryResult
 
 if TYPE_CHECKING:
@@ -92,7 +90,7 @@ class SemanticKernelAdapter(AgentFrameworkAdapter):
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.query, text, intent)
 
-    def discover(self, context: str, **kwargs) -> Dict[str, Any]:
+    def discover(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover relevant context and sources.
 
         Args:
@@ -115,7 +113,7 @@ class SemanticKernelAdapter(AgentFrameworkAdapter):
             "context": context,
         }
 
-    async def discover_async(self, context: str, **kwargs) -> Dict[str, Any]:
+    async def discover_async(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover sources asynchronously."""
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.discover, context)
@@ -163,8 +161,8 @@ class SemanticKernelAdapter(AgentFrameworkAdapter):
             SemanticKernel KernelPlugin instance
         """
         try:
-            from semantic_kernel.kernel import Kernel
-            from semantic_kernel.kernel_pydantic import KernelBaseModel
+            from semantic_kernel.kernel import Kernel  # noqa: F401
+            from semantic_kernel.kernel_pydantic import KernelBaseModel  # noqa: F401
         except ImportError:
             raise ImportError(
                 "semantic-kernel is not installed. "
@@ -178,7 +176,7 @@ class SemanticKernelAdapter(AgentFrameworkAdapter):
 
             async def optimize_query(
                 self, query_text: str, intent: str = "retrieve"
-            ) -> Dict[str, Any]:
+            ) -> dict[str, Any]:
                 """Optimize a query."""
                 result = await adapter.query_async(query_text, intent)
                 return {
@@ -189,7 +187,7 @@ class SemanticKernelAdapter(AgentFrameworkAdapter):
                     "execution_time_ms": result.execution_time_ms,
                 }
 
-            async def discover_context(self, context: str) -> Dict[str, Any]:
+            async def discover_context(self, context: str) -> dict[str, Any]:
                 """Discover relevant context."""
                 return await adapter.discover_async(context)
 
@@ -229,7 +227,7 @@ class PyStreamMCPPlugin:
         query_text: str,
         intent: str = "retrieve",
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Optimize a query using PyStreamMCP."""
         result = self.adapter.query(query_text, intent, **kwargs)
 
@@ -243,7 +241,7 @@ class PyStreamMCPPlugin:
             "cost_saved": (result.baseline_tokens - result.optimized_tokens) * 0.00001,
         }
 
-    async def discover_sources(self, query_text: str) -> Dict[str, Any]:
+    async def discover_sources(self, query_text: str) -> dict[str, Any]:
         """Discover relevant data sources."""
         result = self.adapter.discover(query_text)
 
@@ -254,9 +252,9 @@ class PyStreamMCPPlugin:
             "total_tokens": sum(s.get("tokens", 0) for s in result["sources"]),
         }
 
-    async def get_metrics(self) -> Dict[str, Any]:
+    async def get_metrics(self) -> dict[str, Any]:
         """Get optimization metrics."""
-        return getattr(self.agent, "get_metrics", lambda: {})()
+        return getattr(self.agent, "get_metrics", dict)()
 
 
 # Register adapter on import

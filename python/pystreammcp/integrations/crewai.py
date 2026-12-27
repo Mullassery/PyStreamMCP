@@ -5,16 +5,16 @@ adapter. It is an in-process PyStreamMCP wrapper kept for experimentation;
 constructing it raises unless explicitly opted in. It is not an integration.
 """
 
-from typing import Optional, Dict, Any
 import asyncio
+from typing import Any, Optional
+
 from pystreammcp import (
-    Agent,
-    AgentFrameworkAdapter,
     AdapterConfig,
     AdapterRegistry,
+    Agent,
+    AgentFrameworkAdapter,
     FrameworkType,
 )
-
 from pystreammcp.adapters import QueryResult as AdapterQueryResult
 from pystreammcp.experimental import require_experimental_opt_in
 
@@ -64,7 +64,7 @@ class CrewAIAdapter(AgentFrameworkAdapter):
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.query, text, intent)
 
-    def discover(self, context: str, **kwargs) -> Dict[str, Any]:
+    def discover(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover relevant resources for multi-agent tasks."""
         return {
             "resources": [
@@ -73,7 +73,7 @@ class CrewAIAdapter(AgentFrameworkAdapter):
             "total_resources": 1,
         }
 
-    async def discover_async(self, context: str, **kwargs) -> Dict[str, Any]:
+    async def discover_async(self, context: str, **kwargs) -> dict[str, Any]:
         """Discover resources asynchronously."""
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, self.discover, context)
