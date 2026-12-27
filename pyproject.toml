@@ -32,6 +32,7 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/Mullassery/PyStreamMCP"
 Repository = "https://github.com/Mullassery/PyStreamMCP"
 Issues = "https://github.com/Mullassery/PyStreamMCP/issues"
 
