@@ -4,6 +4,8 @@ All notable changes to PyStreamMCP will be documented in this file.
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-27
+
 ### Fixed
 - The OKF modules can be imported on Python 3.9 again. `python-frontmatter` 1.2.0
   does not work there, so an older version is installed.
@@ -14,7 +16,8 @@ All notable changes to PyStreamMCP will be documented in this file.
 
 ### Internal
 - All `ruff` findings are fixed and the project's rules are in `pyproject.toml`.
-  The lint and Rust checks in CI now block a merge.
+  The lint and Rust checks in CI now fail when something is wrong.
+- Releases are built, tried out and published by `.github/workflows/release.yml`.
 
 ### Changed
 - Made the integration support matrix honest. Only `langchain`, `llamaindex`,

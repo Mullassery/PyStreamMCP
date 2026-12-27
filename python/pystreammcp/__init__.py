@@ -7,7 +7,7 @@ Reduces token usage by 60-75% while maintaining quality.
 Includes StatGuardian integration for data quality validation.
 """
 
-__version__ = "3.3.5"
+__version__ = "3.4.0"
 
 from .agent import Agent, QueryResult
 from .context import Context, ContextType, ContextWindow
