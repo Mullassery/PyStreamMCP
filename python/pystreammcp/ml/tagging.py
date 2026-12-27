@@ -357,7 +357,7 @@ class PromptClassifier:
         self.training_data.append(analysis)
 
     def train(self) -> dict[str, Any]:
-        """Train classifier on accumulated data.
+        """Report that this rule-based classifier cannot be trained.
 
         Returns:
             Training metrics
@@ -368,15 +368,12 @@ class PromptClassifier:
                 "samples": len(self.training_data),
             }
 
-        # Simulate training
-        intent_accuracy = 0.85 + (len(self.training_data) * 0.001)
-        complexity_accuracy = 0.8 + (len(self.training_data) * 0.0008)
-
+        # Classification is rule-based and samples carry no ground-truth labels,
+        # so there is nothing to fit and no accuracy that could be measured.
         return {
-            "status": "trained",
+            "status": "not_trainable",
             "samples": len(self.training_data),
-            "intent_accuracy": min(0.99, intent_accuracy),
-            "complexity_accuracy": min(0.99, complexity_accuracy),
+            "reason": "rule-based classifier; samples have no labels to learn from",
         }
 
     def batch_analyze(self, prompts: list[str]) -> list[PromptAnalysis]:

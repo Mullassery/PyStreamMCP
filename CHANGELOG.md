@@ -4,6 +4,14 @@ All notable changes to PyStreamMCP will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- `ModelTrainer.load_production_data()` ignored its argument and loaded 50 made-up
+  queries. It now reads recorded queries from a JSON Lines file.
+- `PromptClassifier.train()` returned an accuracy computed from the number of samples. It
+  now says the rule-based classifier cannot be trained.
+- `RelevanceModel.train()` measures accuracy on held-out queries, and predictions use
+  the learned source weights, which were never applied before.
+
 ## [3.4.0] - 2026-12-27
 
 ### Fixed
@@ -55,7 +63,6 @@ All notable changes to PyStreamMCP will be documented in this file.
   `tests/test_mudfish_live.py` (real MudFish engine; SSRF-skips loopback).
 - `docs/INTEGRATIONS.md` + `docs/README.md`: documented which integrations are
   wired, real-tested, or not tested.
-
 
 ## [3.3.5] - 2026-10-23
 

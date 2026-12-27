@@ -4,6 +4,7 @@ ML-based relevance scoring that learns from query patterns
 to optimize source selection and cost reduction.
 """
 
+import json
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Optional
@@ -105,26 +106,27 @@ class RelevanceModel:
                 "minimum_required": 10,
             }
 
-        # Simulate ML training
-        # In production, use scikit-learn, TensorFlow, etc.
-        correct = 0
-        total = len(self.training_data)
+        # Learn from one part of the data and score on the rest, so accuracy
+        # says how well the weights generalise rather than how well they fit.
+        held_out = max(1, int(len(self.training_data) * test_size))
+        train_set = self.training_data[:-held_out]
+        test_set = self.training_data[-held_out:]
+        self._learn_source_weights(train_set)
 
-        for result in self.training_data:
-            predicted = self.predict_relevance(result.features, result.sources_used)
-            actual = result.cost_reduction_percent
-
-            if abs(predicted - actual) < 10:  # Within 10% is "correct"
-                correct += 1
-
-        self.accuracy = correct / total if total > 0 else 0.0
-
-        # Learn source weights
-        self._learn_source_weights()
+        correct = sum(
+            abs(
+                self.predict_relevance(r.features, r.sources_used)
+                - r.cost_reduction_percent
+            )
+            < 10  # within 10 points counts as correct
+            for r in test_set
+        )
+        self.accuracy = correct / len(test_set)
 
         return {
             "status": "trained",
-            "samples": total,
+            "samples": len(self.training_data),
+            "test_samples": len(test_set),
             "accuracy": self.accuracy,
             "model_version": self.model_version,
             "timestamp": datetime.now().isoformat(),
@@ -142,11 +144,10 @@ class RelevanceModel:
         Returns:
             Predicted cost reduction percentage
         """
-        if not self.learned_weights:
+        if not self.source_relevance_cache:
             return 65.0  # Default if model not trained
 
-        # Simulate prediction
-        # In production, use trained model to score
+        # Heuristic base score, adjusted by the learned source weights
         base_score = 60.0
 
         # Adjust based on features
@@ -214,11 +215,11 @@ class RelevanceModel:
         ranked.sort(key=lambda x: x["learned_relevance"], reverse=True)
         return ranked
 
-    def _learn_source_weights(self) -> None:
-        """Learn source weights from training data."""
+    def _learn_source_weights(self, results: list[QueryResult]) -> None:
+        """Learn source weights from query results."""
         source_scores: dict[str, list[float]] = {}
 
-        for result in self.training_data:
+        for result in results:
             for source in result.sources_used:
                 if source not in source_scores:
                     source_scores[source] = []
@@ -274,40 +275,30 @@ class ModelTrainer:
         """Load training data from production queries.
 
         Args:
-            data_source: Path to data (file, database, API endpoint)
+            data_source: Path to a JSON Lines file with one recorded query per
+                line, using the field names of ``QueryResult``
 
         Returns:
             Number of samples loaded
         """
-        # In production, load from actual data source
-        # For now, simulate
-        sample_results = [
-            QueryResult(
-                query_id=f"prod_query_{i}",
-                features=QueryFeatures(
-                    query_text=f"Sample query {i}",
-                    query_length=100 + (i * 10),
-                    intent=["retrieve", "discover", "aggregate"][i % 3],
-                    has_filters=i % 2 == 0,
-                    has_joins=i % 3 == 0,
-                    has_aggregates=i % 4 == 0,
-                    estimated_data_size=["small", "medium", "large"][i % 3],
-                    time_sensitivity=["realtime", "hourly", "daily"][i % 3],
-                ),
-                baseline_tokens=1000 + (i * 100),
-                optimized_tokens=400 + (i * 50),
-                cost_reduction_percent=60.0 + (i % 15),
-                execution_time_ms=100.0 + (i * 10),
-                sources_used=[f"source_{j}" for j in range(i % 5 + 1)],
-                user_satisfaction=0.7 + (0.3 * (i % 10) / 10),
-            )
-            for i in range(50)
-        ]
+        loaded = []
+        with open(data_source, encoding="utf-8") as lines:
+            for number, line in enumerate(lines, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    record = json.loads(line)
+                    features = QueryFeatures(**record.pop("features"))
+                    loaded.append(QueryResult(features=features, **record))
+                except (ValueError, KeyError, TypeError, AttributeError) as exc:
+                    raise ValueError(
+                        f"{data_source}:{number}: not a valid query record: {exc}"
+                    ) from exc
 
-        for result in sample_results:
+        for result in loaded:
             self.model.add_training_sample(result)
 
-        return len(sample_results)
+        return len(loaded)
 
     def train_and_validate(self) -> dict[str, Any]:
         """Train model and validate performance.
